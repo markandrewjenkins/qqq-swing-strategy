@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-03T01:55:25+00:00",
+  "generated_utc": "2026-12-03T02:33:37+00:00",
   "market": {
     "vxn_used": 26.46,
     "vix_used": 18.38,
@@ -9,9 +9,9 @@
       "vxn_date": "2026-12-02",
       "vxn_chg": -0.029347,
       "vxn_ref": 27.26,
-      "vix": 19.26,
-      "vix_date": "2026-12-01",
-      "vix_chg": -0.122951,
+      "vix": 18.38,
+      "vix_date": "2026-12-02",
+      "vix_chg": -0.045691,
       "vix_ref": 19.26,
       "vix3m": 20.25,
       "vix3m_date": "2026-12-02",
@@ -185,14 +185,13 @@
   },
   "cboe_refreshed": true,
   "official": {
-    "date": "2026-12-02",
-    "position": "LONG_SQQQ",
-    "signal": "LONG_SQQQ",
-    "open_pnl": -0.066401,
-    "equity": 402935162.55,
-    "entry_date": "2026-11-27",
-    "entry_price": 45.76,
-    "open_pnl_live": true
+    "date": "2026-12-01",
+    "position": "CASH",
+    "signal": "CASH",
+    "open_pnl": 0.0,
+    "equity": 607674539.9,
+    "entry_date": null,
+    "entry_price": null
   },
   "note": "VXN/VIX/VIX3M are CBOE end-of-day (re-fetched only after the ~5:30pm ET post; cached intraday) with Yahoo intraday overrides. ETF quotes are Yahoo intraday (~5-15 min delayed). Signals finalize on the daily close and trade the next market open."
 }
