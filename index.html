@@ -445,7 +445,7 @@ table.sig-mon th:nth-child(6),table.sig-mon td:nth-child(6){ width:9%; }
   animation:cdlripple .4s ease-out forwards; }
 @keyframes cdlripple { 0% { transform:translate(-50%,-50%) scale(0.45); opacity:0.7 } 70% { opacity:0.18 } 100% { transform:translate(-50%,-50%) scale(1.55); opacity:0 } }
 .mini-mon { position:absolute; top:12px; right:66px; bottom:36px; z-index:5; pointer-events:none; }
-.mini-mon .mini-inner { position:absolute; top:0; right:0; transform-origin:top right; width:252px;
+.mini-mon .mini-inner { position:absolute; top:0; right:0; transform-origin:top right; width:270px;
   background:rgba(237,230,214,0.965); border:1px dotted var(--border2); border-radius:16px; padding:8px 12px 9px;
   font-size:0.64rem; backdrop-filter:blur(2px); }
 .mini-mon.mini-collapsed .mini-body { display:none; }
@@ -466,7 +466,7 @@ table.sig-mon th:nth-child(6),table.sig-mon td:nth-child(6){ width:9%; }
 .mini-row .mini-name { color:var(--yellow); width:64px; flex:none; }
 .mini-row .mini-val { width:46px; flex:none; text-align:right; color:var(--white); }
 .mini-row .mini-bar { width:72px; flex:none; }
-.mini-row .mini-sig { width:34px; flex:none; text-align:left; font-size:0.6rem; }
+.mini-row .mini-sig { width:52px; flex:none; text-align:left; font-size:0.6rem; }
 table.sig-mon th { text-align:left; color:var(--dim); font-weight:600; text-transform:uppercase; font-size:0.64rem; letter-spacing:0.04em; padding:6px 10px; border-bottom:1px dotted var(--border); white-space:nowrap; }
 table.sig-mon td { padding:7px 10px; border-bottom:1px dotted var(--border); color:var(--text); vertical-align:middle; }
 table.sig-mon td.sig-name { color:var(--yellow); font-weight:600; }
@@ -747,7 +747,7 @@ body.mob #mini-monitor .mini-sub { font-size:0.66rem; }
 body.mob #mini-monitor .mini-row { margin:2px 0; }
 body.mob #mini-monitor .mini-row .mini-name { width:92px; }
 body.mob #mini-monitor .mini-row .mini-val { width:54px; }
-body.mob #mini-monitor .mini-row .mini-sig { font-size:0.68rem; width:42px; }
+body.mob #mini-monitor .mini-row .mini-sig { font-size:0.68rem; width:60px; }
 body.mob #mini-monitor .mini-note { font-size:0.62rem; white-space:normal; }
 body.mob #mini-monitor .mini-exp { font-size:0.8rem; }
 body.mob table.sig-mon, body.mob table.sig-mon tbody { display:block; width:100%; }
@@ -3090,17 +3090,17 @@ function renderSignalMonitor(histBar){
        tip:`open P&L vs the hard stop · now ${openpnl!=null?(openpnl*100).toFixed(1)+'%':'—'}`}],
   ];
   const _entryValid = inPos && (isSV ? !!b.long_tqqq : !!b.long_sqqq);
-  for(let i=0;i<=4;i++) xdef[i][1]=xdef[i][1].replace(/\.\s*$/,'')+' (held while the same side’s entry setup is still aligned)';
+  for(let i=0;i<=4;i++) xdef[i][1]=xdef[i][1].replace(/\.\s*$/,'')+' (overridden while the same side’s entry setup is still aligned)';
   const exState=i=>{ const r=xdef[i];
     if(!inPos || !r[4]) return 'na';
     if(r[5]) return (i<=4 && _entryValid) ? 'held' : 'exit';
     return 'hold'; };
-  const _heldTitle = 'Exit signal held - the same-side entry setup is still aligned on this close, so the position is kept';
+  const _heldTitle = 'Exit triggered but overridden - the same-side entry setup is still aligned on this close, so the position is kept';
   const holdColor = isUV ? 'var(--coral)' : 'var(--teal)';
   const stat=i=>{ const s=exState(i);
     if(s==='exit') return `<span style="color:var(--cashc);font-weight:700">Exit</span>`;
     if(s==='hold') return `<span style="color:${holdColor};font-weight:700">Hold</span>`;
-    if(s==='held') return `<span style="color:var(--amber);font-weight:700" title="${_heldTitle}">Held</span>`;
+    if(s==='held') return `<span style="color:var(--amber);font-weight:700" title="${_heldTitle}">Overridden</span>`;
     return `<span style="color:var(--namut);font-weight:700">N/A</span>`; };
   let exHold=0, exExit=0, exHeld=0;
   xdef.forEach((r,i)=>{ const s=exState(i); if(s==='hold') exHold++; else if(s==='exit') exExit++; else if(s==='held') exHeld++; });
@@ -3119,7 +3119,7 @@ function renderSignalMonitor(histBar){
     + `<span class="vt-uv"${inPos?' style="color:var(--coralmut)"':''}>SQQQ setup ${b.long_sqqq?'ALIGNED':'not aligned'}</span>${DOT}`
     + `<span class="sig-rf">(entries evaluate on every daily close)</span></div>`;
   const exitMix = `<div class="sig-proj-mixline" style="margin-bottom:7px"><span class="lbl">Exit indicator mix</span>`
-    + `<b style="color:var(--teal)">${exHold} hold</b>${DOT}<b style="color:var(--coral)">${exExit} exit</b>${exHeld?`${DOT}<b style="color:var(--amber)">${exHeld} held</b>`:''}`
+    + `<b style="color:var(--teal)">${exHold} hold</b>${DOT}<b style="color:var(--coral)">${exExit} exit</b>${exHeld?`${DOT}<b style="color:var(--amber)">${exHeld} overridden</b>`:''}`
     + `${DOT}<span class="sig-rf">(${nApplicable} apply to the ${inPos?(isSV?'TQQQ':'SQQQ'):'current'} position)</span></div>`;
   const _instTxt = isUV?'SQQQ (reduced size)':'TQQQ';
   const _firedExits = xdef.map((r,i)=>exState(i)==='exit'?r[0]:null).filter(Boolean);
@@ -3222,7 +3222,7 @@ function renderSignalMonitor(histBar){
     const mStat=i=>{ const s=exState(i);
       if(s==='exit') return '<span style="color:var(--cashc)">Exit</span>';
       if(s==='hold') return `<span style="color:${holdColor}">Hold</span>`;
-      if(s==='held') return `<span style="color:var(--amber)" title="${_heldTitle}">Held</span>`;
+      if(s==='held') return `<span style="color:var(--amber)" title="${_heldTitle}">Overridden</span>`;
       return '<span style="color:var(--namut)">N/A</span>'; };
     const _tips={}; let _tipSec=null;
     const mSub=(title,key,cls)=>{ _tipSec=key; _tips[key]=[]; return `<div class="mini-sub${cls?' '+cls:''}">${title} @@TIP:${key}@@</div>`; };
@@ -3242,7 +3242,7 @@ function renderSignalMonitor(histBar){
       +(!(b.contango!=null&&b.contango>_m4.q2)?1:0)
       +((b.stoch_k==null||b.stoch_k>=_m4.q3)&&(b.mfi==null||b.mfi>=_m4.q4)&&!b.sqqq_lock?1:0);
     const _cmbo = inPos
-      ? `Hold ${_pips(exHold,nApplicable,holdColor)} ${exHold}/${nApplicable} &nbsp; Exit ${_pips(exExit,nApplicable,'var(--cashc)')} ${exExit}/${nApplicable}${exHeld?` &nbsp; <span style="color:var(--amber)">Held ${exHeld}</span>`:''}`
+      ? `Hold ${_pips(exHold,nApplicable,holdColor)} ${exHold}/${nApplicable} &nbsp; Exit ${_pips(exExit,nApplicable,'var(--cashc)')} ${exExit}/${nApplicable}${exHeld?` &nbsp; <span style="color:var(--amber)">Overridden ${exHeld}</span>`:''}`
       : `Enter TQQQ ${_pips(_tqMet,2,'var(--teal)')} ${_tqMet}/2 &nbsp; Enter SQQQ ${_pips(_sqMet,4,'var(--coral)')} ${_sqMet}/4`;
     mh+=`<div class="mini-combo"><span>${_cmbo}</span></div>`;
     mh+=`<div class="mini-why">${explain}</div>`;
