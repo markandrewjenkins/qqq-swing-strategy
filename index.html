@@ -1423,6 +1423,7 @@ async function load(){
     document.getElementById('loading').style.display='none';
     document.getElementById('main-content').style.display='flex';
     render();
+    try{ if(LIVE) updateLivePosition(); }catch(_){}
   }catch(e){
     document.getElementById('loading').style.display='none';
     document.getElementById('error-state').style.display='block';
@@ -1551,7 +1552,7 @@ function _fwdLiveBar(H){
     if(lv!=null){ const hist=H.slice(-504).map(b=>b.vxn).filter(v=>v!=null);
       if(hist.length>50) vxr=100*hist.filter(v=>v<=lv).length/hist.length; }
     const ct=(LIVE.derived&&LIVE.derived.contango!=null)?LIVE.derived.contango:base.contango;
-    const op=(LIVE.official&&LIVE.official.open_pnl!=null)?LIVE.official.open_pnl:base.open_pnl_pct;
+    const _of=_official(); const op=(_of&&_of.open_pnl!=null)?_of.open_pnl:base.open_pnl_pct;
     return {...base, _live:true, tqqq_price:px,
       _emadist:px/ema(closes,20)-1,
       stoch_k: hh>ll ? 100*(px-ll)/(hh-ll) : 50,
@@ -1797,9 +1798,18 @@ function rerenderActive(){
   const mt=document.getElementById('tab-markets'); if(mt && mt.style.display!=='none' && typeof renderMarkets==='function') renderMarkets();
   const ft=document.getElementById('tab-forward'); if(ft && ft.style.display!=='none' && typeof renderForward==='function') renderForward();
 }
+function _official(src){
+  const L = src || LIVE, o = (L && L.official) || null;
+  const bh = (typeof DATA!=='undefined' && DATA && DATA.bar_history) || [], lb = bh[bh.length-1];
+  if(!lb) return o;
+  const dGen = Date.parse(((DATA.meta && DATA.meta.generated) || '') + 'Z'), lGen = Date.parse((L && L.generated_utc) || '');
+  const stale = !o || (isFinite(dGen) && isFinite(lGen) && dGen > lGen && (o.position || 'CASH') !== (lb.position || 'CASH'));
+  return stale ? {date:lb.date, position:lb.position, signal:lb.signal,
+                  open_pnl:(lb.position && lb.position!=='CASH') ? lb.open_pnl_pct : null, open_pnl_live:false} : o;
+}
 function updateLivePosition(src){
-  const L = src || LIVE; if(!L || !L.official) return;
-  const o = L.official, raw = o.position || 'CASH';
+  const o = _official(src); if(!o) return;
+  const raw = o.position || 'CASH';
   const sv = raw==='LONG_TQQQ', uv = raw==='LONG_SQQQ';
   const name = sv?'TQQQ':uv?'SQQQ':'CASH';
   const pcls = sv?'pos-tqqq':uv?'pos-sqqq':'pos-cash';
@@ -2082,7 +2092,7 @@ function _openTradeRow(){
   const lp=bh[bh.length-1].position; if(!lp||lp==='CASH') return null;
   let i=bh.length-1; while(i>0 && bh[i-1].position===lp) i--;
   const eb=bh[i], lb=bh[bh.length-1], sv=lp==='LONG_TQQQ', uv=lp==='LONG_SQQQ', opn=lb.open_pnl_pct||0;
-  const _realPnl=(LIVE&&LIVE.official&&LIVE.official.open_pnl!=null)?LIVE.official.open_pnl:opn;
+  const _of=_official(); const _realPnl=(_of&&_of.open_pnl!=null)?_of.open_pnl:opn;
   const ret=_realPnl;
   const _q=(LIVE&&LIVE.market&&LIVE.market.quotes)?LIVE.market.quotes:null;
   const _curRealPx=_q?(sv?(_q.tqqq&&_q.tqqq.price):(_q.sqqq&&_q.sqqq.price)):null;
