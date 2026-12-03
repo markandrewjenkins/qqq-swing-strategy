@@ -1227,8 +1227,11 @@ body.mob #m-menu::before { content:''; display:block; width:16px; height:12px;
         <h3>When it buys SQQQ</h3>
         <p>Only in a genuine bear scenario: the close below its <b>20-day EMA</b>, the three oversold blockers
           clear, plus two filters added in the Python rework &mdash; <b>QQQ below its 200-day SMA</b> (the
-          regime gate) and the VIX curve not in steep contango. Bear entries are deliberately rare
-          (15 of 47 backtest trades), sized at <b>reduced size</b>, and carry both a <b>trailing stop</b>
+          regime gate) and the VIX curve not in steep contango. It also stands aside for a few days after a
+          volatility panic that has already started reversing (VXN near its two-year high while TQQQ bounces
+          hard off its recent low) &mdash; shorting into those rebounds produced the worst SQQQ losses, including
+          March 2020 and November 2026. Bear entries are deliberately rare
+          (about a quarter of backtest trades), sized at <b>reduced size</b>, and carry both a <b>trailing stop</b>
           and a <b>hard stop</b>, because rallies inside downtrends are violent.</p>
         <h3>How it exits</h3>
         <p><b>Structurally and regime-gated &mdash; never on strength.</b> While QQQ holds above its 200-day SMA,
@@ -3037,6 +3040,9 @@ function renderSignalMonitor(histBar){
       num(b.atr_sig,1), 'SQQQ', gAtr],
     ['MFI Floor','A deeply oversold Money Flow Index blocks SQQQ entries (selling already exhausted)','','Not oversold (clear)',
       num(b.mfi,1), (b.mfi!=null&&b.mfi>=_m4.q4)?'SQQQ':'NA', gMfi],
+    ['Capitulation Lockout','After a volatility panic that has already started reversing (VXN near its two-year high while TQQQ bounces hard off its recent low), new SQQQ entries pause for a few days',
+      '','Not locked (clear)',
+      b.sqqq_lock?'<span style="color:var(--cashc)">Locked</span>':'Clear', b.sqqq_lock?'NA':'SQQQ', null],
   ];
   const openpnl = b.open_pnl_pct;
   let peakPx=null, daysHeldN=null;
@@ -3122,7 +3128,7 @@ function renderSignalMonitor(histBar){
   } else if(_pk==='sv'){ _why=`full TQQQ alignment &rarr; <b style="color:var(--teal)">buy TQQQ at the next open</b>`;
     explain=`<b>Entering TQQQ</b> at the next open: the close is back above its 20-day EMA and the VIX curve is not deeply backwardated. Entries are deliberately easy — the edge lives in the regime-gated exits, so the strategy is invested ~92% of the time.`;
   } else if(_pk==='uv'){ _why=`full SQQQ alignment (incl. QQQ &lt; 200-day) &rarr; <b style="color:var(--coral)">buy SQQQ at the next open</b>`;
-    explain=`<b>Entering SQQQ (reduced size)</b> at the next open: the close is below its 20-day EMA, QQQ is under its 200-day SMA (the regime gate), the VIX curve is not in steep contango, and no oversold/exhaustion blocker vetoes it. SQQQ trades at reduced size, and bear entries are deliberately rare — 15 of 47 backtest trades.`;
+    explain=`<b>Entering SQQQ (reduced size)</b> at the next open: the close is below its 20-day EMA, QQQ is under its 200-day SMA (the regime gate), the VIX curve is not in steep contango, and no oversold/exhaustion blocker vetoes it. SQQQ trades at reduced size, and bear entries are deliberately rare — ${(DATA.trades||[]).filter(t=>t.type==='LONG_SQQQ').length} of ${(DATA.trades||[]).length} backtest trades.`;
   } else { _why=`neither side complete &rarr; <b style="color:var(--cashc)">stay in cash</b> &mdash; a side must hit its <i>full</i> set`;
     explain=`<b>Cash.</b> TQQQ re-enters as soon as the close is above its 20-day EMA (backwardation guard clear); SQQQ needs the full bear set plus QQQ under its 200-day SMA. Cash is rare (~8% of days) — it only appears in transition windows.`;
   }
@@ -3186,8 +3192,8 @@ function renderSignalMonitor(histBar){
       + `<td style="color:var(--teal)">Normal distance &rarr; full size</td><td style="color:var(--coral)">Stretched &rarr; reduced size</td>`
       + curCell(_stExt==null?'—':((_stExt>=0?'+':'')+(_stExt*100).toFixed(1)+'%'), _stG, isUV)
       + `<td>${isUV?'<span style="color:var(--namut);font-weight:700">N/A</span>':_stOn?'<span class="sig-ind" style="color:var(--cashc);font-weight:700">REDUCED</span>':'<span class="sig-ind" style="color:var(--teal);font-weight:700">Full</span>'}</td></tr>`
-    + _div('Entry Indicators &mdash; which side each gate currently permits. <b>TQQQ</b> needs only the first two (close above the 20-day EMA, VIX curve not deeply backwardated). <b>SQQQ</b> needs the mirror of those two plus a bear regime above, and none of the three exhaustion gates vetoing it.')
-    + rows(coreRows,[2,4]) + rows(blockRows,[0,1,2])
+    + _div('Entry Indicators &mdash; which side each gate currently permits. <b>TQQQ</b> needs only the first two (close above the 20-day EMA, VIX curve not deeply backwardated). <b>SQQQ</b> needs the mirror of those two plus a bear regime above, and none of the four exhaustion gates vetoing it.')
+    + rows(coreRows,[2,4]) + rows(blockRows,[0,1,2,3])
     + _div('Exit Indicators &mdash; any ONE closes the open position at the next open. The TQQQ trend exits are <b>regime-gated</b> (in a bull regime only a VXN crash-spike or the catastrophe trail can force it out); the SQQQ exits are exhaustion readings plus its two stops. Rows that don&rsquo;t apply to the side you hold read N/A.')
     + exRows([0,1,2,3,4,5,6])
     + '</tbody>';
@@ -3217,13 +3223,13 @@ function renderSignalMonitor(histBar){
       return `<span style="color:${labCol}">${lab}</span> <span style="color:${col}">${txt}</span>`;};
     const help=t=>`<span class="mini-help" title="${(''+t).replace(/"/g,'&quot;')}">&#9432;</span>`;
     const _mDesc={ r:{'200 D SMA':coreRows[3][1], 'Size':_sizeDesc, 'Stretch':_stDesc},
-      e:{'20 D EMA':coreRows[2][1], 'VIX3M:VIX1M':coreRows[4][1], 'Stoch %K':blockRows[0][1], 'ATR Vol Spec':blockRows[1][1], 'MFI':blockRows[2][1]},
+      e:{'20 D EMA':coreRows[2][1], 'VIX3M:VIX1M':coreRows[4][1], 'Stoch %K':blockRows[0][1], 'ATR Vol Spec':blockRows[1][1], 'MFI':blockRows[2][1], 'Lockout':blockRows[3][1]},
       x:{} };
     let mh=`<div class="mini-pos">${posCell('Current',curPos,'var(--yellow)')} <span class="sig-proj-arrow">&rarr;</span> ${posCell('Next open',proj,'var(--white)')}</div>`;
     const _tqMet=(tqBase?1:0)+(bwGuard?1:0);
     const _sqMet=((emaDist!=null&&emaDist<0)?1:0)+(b.qqq_below_sma200?1:0)
       +(!(b.contango!=null&&b.contango>_m4.q2)?1:0)
-      +((b.stoch_k==null||b.stoch_k>=_m4.q3)&&(b.mfi==null||b.mfi>=_m4.q4)?1:0);
+      +((b.stoch_k==null||b.stoch_k>=_m4.q3)&&(b.mfi==null||b.mfi>=_m4.q4)&&!b.sqqq_lock?1:0);
     const _cmbo = inPos
       ? `Hold ${_pips(exHold,nApplicable,holdColor)} ${exHold}/${nApplicable} &nbsp; Exit ${_pips(exExit,nApplicable,'var(--cashc)')} ${exExit}/${nApplicable}${exHeld?` &nbsp; <span style="color:var(--amber)">Held ${exHeld}</span>`:''}`
       : `Enter TQQQ ${_pips(_tqMet,2,'var(--teal)')} ${_tqMet}/2 &nbsp; Enter SQQQ ${_pips(_sqMet,4,'var(--coral)')} ${_sqMet}/4`;
@@ -3247,6 +3253,7 @@ function renderSignalMonitor(histBar){
     mh+=mRow('Stoch %K', gK, stripTags(''+num(b.stoch_k,0)), mSig(blockRows[0][5]), inPos);
     mh+=mRow('ATR Vol Spec', gAtr, stripTags(''+num(b.atr_sig,0)), mSig(blockRows[1][5]), inPos);
     mh+=mRow('MFI', gMfi, stripTags(''+num(b.mfi,0)), mSig(blockRows[2][5]), inPos);
+    mh+=mRow('Lockout', null, b.sqqq_lock?'Locked':'Clear', mSig(blockRows[3][5]), inPos);
     mh+=mSub('Exit indicators','x');
     [0,1,2,3,4,5,6].forEach(i=>{ mh+=mExit(i); });
     _tipSec=null;
