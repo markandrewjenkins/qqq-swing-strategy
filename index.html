@@ -312,6 +312,10 @@ tr:hover td { background: #e3dbc6 }
 .live-pos-val { font-weight: 700; font-size: 1.6rem; letter-spacing: 0.01em; display: inline-flex; align-items: baseline; gap: 10px; }
 .live-pos-val .live-val { font-size: inherit; font-family: 'Chakra Petch', sans-serif; letter-spacing: 0.04em; line-height: 1.1; }
 .live-pos-val .live-chg { font-size: 0.9rem; }
+.live-posnext { font-size: 0.78rem; font-family: 'Chakra Petch', sans-serif; letter-spacing: 0.03em; white-space: nowrap; }
+.live-posnext:empty { display: none; }
+.live-posnext span { color: var(--dim); font-weight: 400; }
+.live-posnext.pos-tqqq { color: var(--teal); } .live-posnext.pos-sqqq { color: var(--coral); } .live-posnext.pos-cash { color: var(--dim); }
 .live-vdiv { width: 1px; align-self: stretch; background: var(--border2, #555); }
 .live-quotes { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; flex: 1; }
 .live-row { display: flex; align-items: baseline; gap: 13px; flex-wrap: wrap; }
@@ -488,6 +492,10 @@ table.sig-mon td.sig-desc { color:var(--dim); font-size:0.75rem; }
 .mini-why { font-size:0.55rem; color:var(--dim); line-height:1.4; margin:1px 0 2px; white-space:normal;
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; height:5.6em; }
 .mini-why b { color:var(--white); font-weight:600; }
+.act-badge { display:inline-block; font-size:0.66rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; padding:1px 6px; border-radius:3px; border:1px solid currentColor; vertical-align:middle; line-height:1.35; }
+.act-pending { color:var(--amber); } .act-done { color:var(--teal); } .act-wait { color:var(--dim); } .act-late { color:var(--coral); }
+.act-line { font-size:0.8rem; margin:3px 0 2px; } .act-line.act-warn { color:var(--coral); }
+.act-read { font-size:0.72rem; color:var(--dim); margin-bottom:4px; }
 .sig-proj-row1 { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 11px; font-size:0.95rem; margin-bottom:3px; }
 .sig-proj-row2 { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 30px; font-size:0.8rem; margin-bottom:4px; }
 .sig-proj-row1 > div, .sig-proj-row2 > div { white-space:nowrap; }
@@ -871,7 +879,7 @@ body.mob #m-menu::before { content:''; display:block; width:16px; height:12px;
   <div class="live-main">
     <div class="live-pos-block">
       <span class="live-pos-lbl">Current Position</span>
-      <span class="live-pos-val"><span class="live-val" id="lv-pos">—</span><span class="live-chg" id="lv-pospnl"></span></span>
+      <span class="live-pos-val"><span class="live-val" id="lv-pos">—</span><span class="live-chg" id="lv-pospnl"></span><span class="live-posnext" id="lv-posnext"></span></span>
     </div>
     <div class="live-vdiv"></div>
     <div class="live-quotes">
@@ -1808,8 +1816,42 @@ function _official(src){
   return stale ? {date:lb.date, position:lb.position, signal:lb.signal,
                   open_pnl:(lb.position && lb.position!=='CASH') ? lb.open_pnl_pct : null, open_pnl_live:false} : o;
 }
+const _EXEC_SOD = 34200, _CLOSE_SOD = 57600, _LATE_SOD = 70200;
+function _isTradingDay(ds){ const w=new Date(ds+'T12:00:00Z').getUTCDay(); return w!==0 && w!==6 && !_MKT_HOLIDAYS.has(ds); }
+function _nextTradingDay(ds){ let t=Date.parse(ds+'T12:00:00Z');
+  for(let k=0;k<12;k++){ t+=86400000; const s=new Date(t).toISOString().slice(0,10); if(_isTradingDay(s)) return s; } return null; }
+function _fmtDay(ds){ if(!ds) return '—'; const t=new Date(ds+'T12:00:00Z');
+  return t.toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short'})+' '+t.getUTCDate()+' '+t.toLocaleDateString('en-US',{timeZone:'UTC',month:'short'}); }
+function _relDay(ds){ const td=_etDate(); if(ds===td) return 'today'; if(ds===_nextTradingDay(td) && Date.parse(ds)-Date.parse(td)<=86400000) return 'tomorrow'; return _fmtDay(ds); }
+function _posName(p){ return p==='LONG_TQQQ'?'TQQQ':p==='LONG_SQQQ'?'SQQQ':'Cash'; }
+function _actionState(){
+  const bh=(typeof DATA!=='undefined' && DATA && DATA.bar_history) || [], lb=bh[bh.length-1]; if(!lb) return null;
+  const today=_etDate(), sod=_etNow().sod, execDay=_nextTradingDay(lb.date);
+  const from=lb.position||'CASH', to=lb.signal||from;
+  const st={bar:lb, decided:lb.date, execDay, from, to, change: to!==from};
+  if(today<execDay || (today===execDay && sod<_EXEC_SOD)){ st.phase='pending'; st.held=from; return st; }
+  st.held=to;
+  st.phase = (today===execDay && sod<_CLOSE_SOD) ? 'session' : (today===execDay && sod<_LATE_SOD) ? 'closing' : 'late';
+  st.nextExec=_nextTradingDay(execDay);
+  return st;
+}
+function _todayOpen(q, ds){ return (q && q.asof_date===ds && q.reg_open!=null) ? q.reg_open : null; }
 function updateLivePosition(src){
-  const o = _official(src); if(!o) return;
+  let o = _official(src); if(!o) return;
+  const _as = _actionState(), nxEl=document.getElementById('lv-posnext');
+  if(_as && _as.phase!=='pending' && _as.change){
+    const sym = _as.held==='LONG_TQQQ'?'tqqq':_as.held==='LONG_SQQQ'?'sqqq':null;
+    const _L=src||LIVE, q = (_L&&_L.market&&_L.market.quotes)||{}, op = sym?_todayOpen(q[sym],_as.execDay):null;
+    const live = sym&&q[sym]&&q[sym].asof_date===_as.execDay ? (q[sym].regular_price!=null?q[sym].regular_price:q[sym].price) : null;
+    o = {position:_as.held, open_pnl:(op&&live)?live/op-1:null, open_pnl_live:!!(op&&live)};
+  }
+  if(nxEl){
+    if(_as && _as.phase==='pending' && _as.change){
+      nxEl.innerHTML=`&rarr; ${_posName(_as.to)} <span>at ${_relDay(_as.execDay)}&rsquo;s 9:30 open</span>`;
+      nxEl.className='live-posnext '+(_as.to==='LONG_TQQQ'?'pos-tqqq':_as.to==='LONG_SQQQ'?'pos-sqqq':'pos-cash');
+      nxEl.title=`Decided on the ${_fmtDay(_as.decided)} close; fills at the ${_fmtDay(_as.execDay)} 9:30 ET open.`;
+    } else { nxEl.innerHTML=''; nxEl.className='live-posnext'; nxEl.title=''; }
+  }
   const raw = o.position || 'CASH';
   const sv = raw==='LONG_TQQQ', uv = raw==='LONG_SQQQ';
   const name = sv?'TQQQ':uv?'SQQQ':'CASH';
@@ -2922,6 +2964,8 @@ function renderSignalMonitor(histBar){
   const L = hist ? null : LIVE;
   const curPos = b.position || 'CASH';
   const proj   = b.signal   || curPos;
+  const _as = (!hist && typeof _actionState==='function') ? _actionState() : null;
+  const _done = !!(_as && _as.phase!=='pending');
   const inPos  = curPos !== 'CASH';
   const isSV = curPos==='LONG_TQQQ', isUV = curPos==='LONG_SQQQ';
   const POSC  = isUV ? 'var(--coral)'    : 'var(--teal)';
@@ -3120,7 +3164,7 @@ function renderSignalMonitor(histBar){
     + `<span class="sig-rf">(entries evaluate on every daily close)</span></div>`;
   const exitMix = `<div class="sig-proj-mixline" style="margin-bottom:7px"><span class="lbl">Exit indicator mix</span>`
     + `<b style="color:var(--teal)">${exHold} hold</b>${DOT}<b style="color:var(--coral)">${exExit} exit</b>${exHeld?`${DOT}<b style="color:var(--amber)">${exHeld} overridden</b>`:''}`
-    + `${DOT}<span class="sig-rf">(${nApplicable} apply to the ${inPos?(isSV?'TQQQ':'SQQQ'):'current'} position)</span></div>`;
+    + `${DOT}<span class="sig-rf">(${(_done&&_as.change)?'checked against '+_posName(curPos)+', held into the '+_fmtDay(_as.decided)+' close':nApplicable+' apply to the '+(inPos?(isSV?'TQQQ':'SQQQ'):'current')+' position'})</span></div>`;
   const _instTxt = isUV?'SQQQ (reduced size)':'TQQQ';
   const _firedExits = xdef.map((r,i)=>exState(i)==='exit'?r[0]:null).filter(Boolean);
   let _why, explain;
@@ -3143,6 +3187,8 @@ function renderSignalMonitor(histBar){
   } else { _why=`neither side complete &rarr; <b style="color:var(--cashc)">stay in cash</b> &mdash; a side must hit its <i>full</i> set`;
     explain=`<b>Cash.</b> TQQQ re-enters as soon as the close is above its 20-day EMA (backwardation guard clear); SQQQ needs the full bear set plus QQQ under its 200-day SMA. Cash is rare (~8% of days) — it only appears in transition windows.`;
   }
+  if(_as){ const _xo=`at the ${_fmtDay(_as.execDay)} 9:30 open`, fx=t=>(t||'').replace(/at the next (market )?open/g,_xo);
+    _why=(_done?`<span style="color:var(--dim)">${_fmtDay(_as.decided)} close:</span> `:'')+fx(_why); explain=fx(explain); }
   const decisionLogic =
       `<div class="sig-logic"><span class="lbl">How it combines</span>`
     + `<span class="lg-track">TQQQ spine (close &gt; EMA20) <b style="color:${tqBase?'var(--teal)':'var(--namut)'}">${tqBase?'ON':'off'}</b></span>`
@@ -3152,23 +3198,46 @@ function renderSignalMonitor(histBar){
     + `<div class="sig-explain">${explain}</div>`;
   let html;
   if(hist){
+    const _bi=bh0.indexOf(b), _nxHist=(_bi>=0&&bh0[_bi+1])?bh0[_bi+1].date:(typeof _nextTradingDay==='function'?_nextTradingDay(b.date):null);
     html =
         `<div class="sig-proj-row1">`
       +   `<div><span class="lbl">Position</span>${chip(curPos)}</div>`
       +   `<div class="sig-proj-arrow">&rarr;</div>`
-      +   `<div><span class="lbl lbl-proj">Next open</span>${chip(proj)}</div>`
+      +   `<div><span class="lbl lbl-proj">Next open${_nxHist?' ('+_fmtDay(_nxHist)+')':''}</span>${chip(proj)}</div>`
       +   `</div>`
       + entryMix + exitMix + decisionLogic
       + `<div class="sig-proj-note">Actual signals <b>as of ${b.date}</b> (hovered bar): the position held that day and the decision made on that close (executed at the next open). Move off the chart to return to live/today.</div>`;
   } else {
     const _clk = `<span class="sig-info" style="color:var(--amber)">&#9201;</span>`;
     const note = `Signals evaluate on the <b>daily close</b> (confirmed once CBOE posts the day's EOD prints, ~<b>5:30pm&nbsp;ET</b>); the decision then executes at the <b>next market open</b> — no intraday repainting. If a position is open it is checked against the <b>exit</b> rules; any single one closes it. Hover the ${_clk} icons for refresh timing and the bars for each rule's current reading vs its trigger zone.`;
+    const A=_as, _dd=A?_fmtDay(A.decided):b.date, _xd=A?_fmtDay(A.execDay):'next';
+    const _badge=(k,t)=>`<span class="act-badge act-${k}">${t}</span>`;
+    const _verb=(from,to)=> to===from ? (to==='CASH'?'Stay in cash':'Hold '+_posName(to))
+      : to==='CASH' ? 'Sell '+_posName(from)+' &rarr; cash'
+      : from==='CASH' ? 'Buy '+_posName(to) : 'Switch '+_posName(from)+' &rarr; '+_posName(to);
+    let row1, timing='';
+    if(!A || A.phase==='pending'){
+      row1 = `<div><span class="lbl">Current position</span>${chip(curPos)}</div>`
+        + `<div class="sig-proj-arrow">&rarr;</div>`
+        + `<div><span class="lbl lbl-proj">At ${A?_relDay(A.execDay)+'&rsquo;s':'the next'} 9:30 ET open${A&&_relDay(A.execDay)!==_xd?' ('+_xd+')':''}</span>${chip(proj)} ${_badge('pending', proj===curPos?'No trade':'Pending')}</div>`;
+      timing = `<div class="act-line">Action: <b>${_verb(curPos,proj)}</b> at the <b>${_xd} 9:30&nbsp;ET open</b> &mdash; decided on the ${_dd} close.</div>`;
+    } else {
+      const held=A.held, nx=_fmtDay(A.nextExec);
+      const doneTxt = A.change ? `${_verb(A.from,A.to)} &mdash; done at ${_relDay(A.execDay)==='today'?'today&rsquo;s':_xd} 9:30 open` : `no trade at the ${_xd} open`;
+      row1 = `<div><span class="lbl">Current position</span>${chip(held)} ${_badge('done','&#10003; '+(A.change?'Executed':'Held'))}</div>`
+        + `<div class="sig-proj-arrow">&rarr;</div>`
+        + `<div><span class="lbl lbl-proj">Next decision</span><b class="sig-cash">${_relDay(A.execDay)==='today'?'Today&rsquo;s':_xd} close</b> ${_badge(A.phase==='late'?'late':'wait', A.phase==='session'?'Market open':A.phase==='closing'?'Awaiting close data':'Not published yet')}</div>`;
+      timing = `<div class="act-line">&#10003; ${doneTxt} (decided on the ${_dd} close). `
+        + (A.phase==='session' ? `The next decision comes from <b>today&rsquo;s close</b>, published ~6pm&nbsp;ET, and would trade at the <b>${nx} 9:30 open</b>.`
+          : A.phase==='closing' ? `Today&rsquo;s close is in; its decision publishes ~6pm&nbsp;ET for the <b>${nx} 9:30 open</b>.`
+          : '')
+        + `</div>`
+        + (A.phase==='late' ? `<div class="act-line act-warn">&#9888; The decision from the ${_xd} close has not been published yet (normally ~6pm&nbsp;ET). The position above assumes the ${_dd} decision was executed; check back before the ${nx} open.</div>` : '');
+    }
+    const _readings = _done ? `<div class="act-read">Readings below are from the <b>${_dd} close</b> that produced this decision.</div>` : '';
     html =
-        `<div class="sig-proj-row1">`
-      +   `<div><span class="lbl">Current position</span>${chip(curPos)}</div>`
-      +   `<div class="sig-proj-arrow">&rarr;</div>`
-      +   `<div><span class="lbl lbl-proj">Decision (next open)</span>${chip(proj)}</div>`
-      +   `</div>`
+        `<div class="sig-proj-row1">${row1}</div>`
+      + timing + _readings
       + entryMix + exitMix + decisionLogic
       + `<div class="sig-proj-note">${note}</div>`;
   }
@@ -3236,7 +3305,9 @@ function renderSignalMonitor(histBar){
     const _mDesc={ r:{'200 D SMA':coreRows[3][1], 'Size':_sizeDesc, 'Stretch':_stDesc},
       e:{'20 D EMA':coreRows[2][1], 'VIX3M:VIX1M':coreRows[4][1], 'Stoch %K':blockRows[0][1], 'ATR Vol Spec':blockRows[1][1], 'MFI':blockRows[2][1], 'Lockout':blockRows[3][1]},
       x:{} };
-    let mh=`<div class="mini-pos">${posCell('Current',curPos,'var(--yellow)')} <span class="sig-proj-arrow">&rarr;</span> ${posCell('Next open',proj,'var(--white)')}</div>`;
+    let mh = (_as && _done)
+      ? `<div class="mini-pos">${posCell('Now',_as.held,'var(--yellow)')} <span class="act-badge act-done">&#10003; ${!_as.change?'held':_as.held==='CASH'?'sold':_as.from==='CASH'?'bought':'switched'} ${_relDay(_as.execDay)==='today'?'today':_fmtDay(_as.execDay)} 9:30</span> <span style="color:var(--dim)">&middot; next: ${_relDay(_as.execDay)==='today'?'today&rsquo;s':_fmtDay(_as.execDay)} close${_as.phase==='late'?' <span style="color:var(--coral)">(not published yet)</span>':''}</span></div>`
+      : `<div class="mini-pos">${posCell('Current',curPos,'var(--yellow)')} <span class="sig-proj-arrow">&rarr;</span> ${posCell(_as?_relDay(_as.execDay)+' 9:30':'Next open',proj,'var(--white)')}${_as&&proj!==curPos?' <span class="act-badge act-pending">Pending</span>':''}</div>`;
     const _tqMet=(tqBase?1:0)+(bwGuard?1:0);
     const _sqMet=((emaDist!=null&&emaDist<0)?1:0)+(b.qqq_below_sma200?1:0)
       +(!(b.contango!=null&&b.contango>_m4.q2)?1:0)

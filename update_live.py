@@ -160,9 +160,11 @@ def yahoo_quote(symbol: str, prepost: bool = False) -> dict:
         res  = data["chart"]["result"][0]
         ts   = res.get("timestamp") or []
         cl   = (((res.get("indicators") or {}).get("quote") or [{}])[0].get("close")) or []
+        opn  = (((res.get("indicators") or {}).get("quote") or [{}])[0].get("open")) or []
 
         grace = 15 if symbol.startswith("^") else 0
         reg_close, pre_last, post_last, reg_time = {}, {}, {}, {}
+        reg_open = {}   # first regular-session print of each day (the 9:30 open the strategy fills at)
         last_t = last_date = last_tod = None
         for i, c in enumerate(cl):
             if c is None or i >= len(ts):
@@ -175,6 +177,8 @@ def yahoo_quote(symbol: str, prepost: bool = False) -> dict:
             # not after-hours trading. ETFs genuinely trade from 16:00, so no grace.
             if _RTH_OPEN <= tod <= _RTH_CLOSE + grace:
                 reg_close[dstr] = c; reg_time[dstr] = t
+                if dstr not in reg_open and i < len(opn) and opn[i] is not None:
+                    reg_open[dstr] = opn[i]
             elif tod < _RTH_OPEN:
                 pre_last[dstr] = c
             else:
@@ -227,6 +231,7 @@ def yahoo_quote(symbol: str, prepost: bool = False) -> dict:
             "price": r4(price), "prev_close": r4(prev), "change_pct": r6(chg),
             "session": session, "asof_date": asof, "prev_date": prev_d,
             "regular_price": r4(price), "regular_change": r6(chg),
+            "reg_open": r4(reg_open.get(asof)),
             "ext_price": r4(ext_px), "ext_change": r6(ext_chg),
             "reg_time": (datetime.fromtimestamp(reg_time.get(asof), tz=timezone.utc).isoformat()
                          if reg_time.get(asof) else None),
