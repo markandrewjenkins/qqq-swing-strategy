@@ -271,6 +271,13 @@ def last_official(path: str = "backtest_results.json") -> dict:
             entry_date = start.get("date")
             entry_price = (start.get("tqqq_price") if pos == "LONG_TQQQ"
                            else start.get("sqqq_price"))
+            # That is the entry bar's CLOSE, but the strategy fills at that bar's 9:30
+            # OPEN. Back the real fill out of the engine's own state instead (exact,
+            # slippage included): fill = last_close / (1 + open_pnl_pct).
+            _lp = b.get("tqqq_price") if pos == "LONG_TQQQ" else b.get("sqqq_price")
+            _op = b.get("open_pnl_pct")
+            if _lp and _op is not None and (1.0 + _op) > 0:
+                entry_price = round(_lp / (1.0 + _op), 4)
         return {
             "date":        b.get("date"),
             "position":    pos,

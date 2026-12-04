@@ -492,6 +492,24 @@ table.sig-mon td.sig-desc { color:var(--dim); font-size:0.75rem; }
 .mini-why { font-size:0.55rem; color:var(--dim); line-height:1.4; margin:1px 0 2px; white-space:normal;
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; height:5.6em; }
 .mini-why b { color:var(--white); font-weight:600; }
+#pos-banner { display:grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1.35fr); gap:6px 18px; align-items:center;
+  border:1px solid var(--border2); border-radius:8px; padding:10px 16px; margin:0 0 12px; background:rgba(127,127,160,0.06); }
+#pos-banner:empty { display:none; }
+#pos-banner .pb-mkt { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; font-size:0.74rem; color:var(--dim); letter-spacing:0.03em; }
+#pos-banner .pb-mkt b { color:var(--white); font-weight:700; letter-spacing:0.06em; text-transform:uppercase; }
+#pos-banner .pb-lbl { font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--dim); margin-bottom:2px; }
+#pos-banner .pb-big { font-family:'Chakra Petch',sans-serif; font-size:1.7rem; font-weight:700; line-height:1.1; letter-spacing:0.03em; }
+#pos-banner .pb-sub { font-size:0.8rem; color:var(--white); margin-top:3px; line-height:1.35; }
+#pos-banner .pb-sub .pb-dim, #pos-banner .pb-local { color:var(--dim); }
+#pos-banner .pb-arrow { font-size:1.6rem; color:var(--dim); }
+#pos-banner .pb-next.pb-act .pb-big { color:var(--amber); }
+#pos-banner .pb-warn { grid-column:1/-1; color:var(--coral); font-size:0.8rem; }
+#pos-banner .c-sv { color:var(--teal); } #pos-banner .c-uv { color:var(--coral); } #pos-banner .c-cash { color:var(--dim); }
+@media (max-width: 640px){
+  #pos-banner { grid-template-columns: 1fr; padding:8px 12px; gap:6px; }
+  #pos-banner .pb-arrow { display:none; }
+  #pos-banner .pb-big { font-size:1.35rem; }
+}
 .act-badge { display:inline-block; font-size:0.66rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; padding:1px 6px; border-radius:3px; border:1px solid currentColor; vertical-align:middle; line-height:1.35; }
 .act-pending { color:var(--amber); } .act-done { color:var(--teal); } .act-wait { color:var(--dim); } .act-late { color:var(--coral); }
 .act-line { font-size:0.8rem; margin:3px 0 2px; } .act-line.act-warn { color:var(--coral); }
@@ -918,6 +936,7 @@ body.mob #m-menu::before { content:''; display:block; width:16px; height:12px;
 <div id="main-content" class="body">
   
   <div id="tab-summary">
+    <div id="pos-banner" aria-live="polite"></div>
     <div class="panel" id="live-panel">
       <div class="ph ph-live"><span>Live Chart</span>
         <div id="mkt-row">
@@ -1836,6 +1855,83 @@ function _actionState(){
   return st;
 }
 function _todayOpen(q, ds){ return (q && q.asof_date===ds && q.reg_open!=null) ? q.reg_open : null; }
+function _etToDate(ds, sod){ const [y,m,d]=ds.split('-').map(Number), want=Date.UTC(y,m-1,d)+sod*1000; let t=want+5*3600e3;
+  const F=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  for(let k=0;k<2;k++){ const p=F.formatToParts(new Date(t)), g=x=>+p.find(z=>z.type===x).value;
+    t += want - Date.UTC(g('year'),g('month')-1,g('day'),g('hour')%24,g('minute'),g('second')); }
+  return new Date(t); }
+const _LOCAL_TZ = (()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(_){ return null; } })();
+function _clockIn(dt, tz){ return dt.toLocaleTimeString('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'}); }
+function _tLbl(ds, sod){ const dt=_etToDate(ds,sod), et=_clockIn(dt,'America/New_York')+' ET';
+  if(!_LOCAL_TZ) return et;
+  const lc=_clockIn(dt,_LOCAL_TZ); if(lc===_clockIn(dt,'America/New_York')) return et;
+  const lday=dt.toLocaleDateString('en-US',{timeZone:_LOCAL_TZ,weekday:'short'}), eday=dt.toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'});
+  return `${et} <span class="pb-local">(${lday!==eday?lday+' ':''}${lc} your time)</span>`; }
+function _cdTo(ds, sod){ let s=Math.round((_etToDate(ds,sod)-Date.now())/1000); if(s<=0) return 'now';
+  const d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60);
+  return 'in '+(d?d+'d '+h+'h':h?h+'h '+m+'m':m+'m'); }
+function _mktState(){ const {wd,sod}=_etNow(), td=_etDate();
+  if(wd==='Sat'||wd==='Sun') return {k:'weekend', t:'Weekend · market closed'};
+  if(_MKT_HOLIDAYS.has(td)) return {k:'holiday', t:'Market holiday · closed'};
+  if(sod<14400) return {k:'overnight', t:'Overnight · market closed'};
+  if(sod<34200) return {k:'pre', t:'Pre-market'};
+  if(sod<57600) return {k:'regular', t:'Market open'};
+  if(sod<72000) return {k:'after', t:'After-hours'};
+  return {k:'overnight', t:'Overnight · market closed'}; }
+function _dayWord(ds){ const td=_etDate(); if(ds===td) return 'today';
+  const diff=Math.round((Date.parse(ds)-Date.parse(td))/86400000); if(diff===1) return 'tomorrow';
+  if(diff>1 && diff<7) return new Date(ds+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long'});
+  return _fmtDay(ds); }
+function _dayPoss(ds){ const w=_dayWord(ds); return /^\d|^[A-Z][a-z]{2} \d/.test(w)?'the '+w:(w+'&rsquo;s'); }
+function _setHtml(el, h){ if(el && el._h!==h){ el.innerHTML=h; el._h=h; } }
+function _runStart(pos){ const bh=DATA.bar_history||[]; let i=bh.length-1; if(i<0||bh[i].position!==pos) return null;
+  while(i>0 && bh[i-1].position===pos) i--; return bh[i].date; }
+function renderPosBanner(){
+  const el=document.getElementById('pos-banner'); if(!el) return;
+  if(typeof DATA==='undefined' || !DATA || !DATA.bar_history || !DATA.bar_history.length) return;
+  const A=_actionState(); if(!A) return;
+  const M=_mktState(), {sod}=_etNow(), td=_etDate();
+  const cls=p=>p==='LONG_TQQQ'?'c-sv':p==='LONG_SQQQ'?'c-uv':'c-cash';
+  const nm=p=>p==='LONG_TQQQ'?'TQQQ':p==='LONG_SQQQ'?'SQQQ':'CASH';
+  const OPEN=34200, CLOSE=57600, PUB=64800;
+  const verb=(f,t)=> f===t ? (t==='CASH'?'Stay in cash':'Keep holding '+nm(t))
+    : t==='CASH' ? 'Sell '+nm(f)+' &rarr; cash' : f==='CASH' ? 'Buy '+nm(t) : 'Switch '+nm(f)+' &rarr; '+nm(t);
+  const nowEt=_clockIn(new Date(),'America/New_York')+' ET';
+  const mkt=`<div class="pb-mkt"><b>${M.t}</b><span>New York ${nowEt}</span><span>Rules: decided on the 4:00 PM ET close (published ~6 PM ET) &rarr; traded at the next 9:30 AM ET open</span></div>`;
+  let now, next, warn='';
+  if(A.phase==='pending'){
+    const held=A.from, since=_runStart(held), xd=A.execDay, loc=_tLbl(xd,OPEN).replace(/^[^<]*ET/,''), cd=_cdTo(xd,OPEN);
+    now = `<div class="pb-lbl">You should hold now</div><div class="pb-big ${cls(held)}">${nm(held)}</div>`
+      + `<div class="pb-sub">${A.change?`Until ${_dayPoss(xd)} 9:30 AM ET open`:(since?`Held since the ${_fmtDay(since)} open`:'')}</div>`;
+    const when = M.k==='pre' && xd===td ? `Pre-market now: place it for <b>today&rsquo;s 9:30 AM ET open</b>${loc} <span class="pb-dim">(${cd})</span>`
+      : M.k==='after' && A.decided===td ? `Decided on today&rsquo;s close. Trade at <b>${_dayPoss(xd)} 9:30 AM ET open</b>${loc} <span class="pb-dim">(${cd})</span>`
+      : `At <b>${_dayPoss(xd)} 9:30 AM ET open</b>${loc} <span class="pb-dim">(${cd})</span> &middot; decided on the ${_fmtDay(A.decided)} close`;
+    next = A.change
+      ? `<div class="pb-next pb-act"><div class="pb-lbl">Next action</div><div class="pb-big">${verb(A.from,A.to)}</div><div class="pb-sub">${when}</div></div>`
+      : `<div class="pb-next"><div class="pb-lbl">Next action</div><div class="pb-big ${cls(held)}">No trade &middot; ${verb(held,held)}</div>`
+        + `<div class="pb-sub">Nothing to do at ${_dayPoss(xd)} open. Next decision: ${_dayPoss(xd)} close (4:00 PM ET), published ~6 PM ET.</div></div>`;
+  } else {
+    const held=A.held, xd=A.execDay, since=A.change?xd:_runStart(held)||xd;
+    const q=(LIVE&&LIVE.market&&LIVE.market.quotes)||{}, sym=held==='LONG_TQQQ'?'tqqq':held==='LONG_SQQQ'?'sqqq':null;
+    const fill = (A.change && sym && q[sym] && q[sym].asof_date===xd && q[sym].reg_open!=null) ? ` at $${(+q[sym].reg_open).toFixed(2)}` : '';
+    const sinceTxt = A.change ? (held==='CASH' ? `Sold at ${_dayPoss(xd)} 9:30 AM ET open` : `Bought at ${_dayPoss(xd)} 9:30 AM ET open${fill}`)
+      : `Held since the ${_fmtDay(since)} open`;
+    now = `<div class="pb-lbl">You should hold now</div><div class="pb-big ${cls(held)}">${nm(held)}</div><div class="pb-sub">${sinceTxt}</div>`;
+    const nx=A.nextExec, keep=held==='CASH'?'stay in cash':'keep holding '+nm(held);
+    if(A.phase==='session'){
+      next = `<div class="pb-next"><div class="pb-lbl">Next decision</div><div class="pb-big">At today&rsquo;s close</div>`
+        + `<div class="pb-sub">4:00 PM ET close${_tLbl(xd,CLOSE).replace(/^[^<]*ET/,'')} <span class="pb-dim">(${_cdTo(xd,CLOSE)})</span>, published ~6 PM ET. Any trade happens at ${_dayPoss(nx)} 9:30 AM ET open. Until then: <b>${keep}</b>.</div></div>`;
+    } else if(A.phase==='closing'){
+      next = `<div class="pb-next"><div class="pb-lbl">Next decision</div><div class="pb-big">Publishing ~6 PM ET</div>`
+        + `<div class="pb-sub">Today&rsquo;s close is in; the decision for ${_dayPoss(nx)} 9:30 AM ET open publishes ~6 PM ET ${sod<PUB?'<span class="pb-dim">('+_cdTo(xd,PUB)+')</span>':'<span class="pb-dim">(any minute)</span>'}. Until then: <b>${keep}</b>.</div></div>`;
+    } else {
+      next = `<div class="pb-next"><div class="pb-lbl">Next decision</div><div class="pb-big c-uv">Not published yet</div>`
+        + `<div class="pb-sub">The ${_fmtDay(xd)} close decision normally publishes ~6 PM ET. Check back before ${_dayPoss(nx)} 9:30 AM ET open.</div></div>`;
+      warn = `<div class="pb-warn">&#9888; The decision from the ${_fmtDay(xd)} close is late. "Hold now" assumes the ${_fmtDay(A.decided)} decision was carried out.</div>`;
+    }
+  }
+  _setHtml(el, mkt + `<div class="pb-now">${now}</div><div class="pb-arrow">&rarr;</div>${next}` + warn);
+}
 function updateLivePosition(src){
   let o = _official(src); if(!o) return;
   const _as = _actionState(), nxEl=document.getElementById('lv-posnext');
@@ -1847,7 +1943,7 @@ function updateLivePosition(src){
   }
   if(nxEl){
     if(_as && _as.phase==='pending' && _as.change){
-      nxEl.innerHTML=`&rarr; ${_posName(_as.to)} <span>at ${_relDay(_as.execDay)}&rsquo;s 9:30 open</span>`;
+      nxEl.innerHTML=`&rarr; ${_posName(_as.to)} <span>at ${_dayPoss(_as.execDay)} 9:30 open</span>`;
       nxEl.className='live-posnext '+(_as.to==='LONG_TQQQ'?'pos-tqqq':_as.to==='LONG_SQQQ'?'pos-sqqq':'pos-cash');
       nxEl.title=`Decided on the ${_fmtDay(_as.decided)} close; fills at the ${_fmtDay(_as.execDay)} 9:30 ET open.`;
     } else { nxEl.innerHTML=''; nxEl.className='live-posnext'; nxEl.title=''; }
@@ -2569,6 +2665,7 @@ function _mktSVG(kind){
     +'<path d="M13.6 4.1 a6.4 6.4 0 1 0 0.2 11.8 A5 5 0 0 1 13.6 4.1 Z" fill="currentColor"/></svg>';
 }
 function updateMarket(){
+  try{ renderPosBanner(); }catch(_){}
   const {wd,sod}=_etNow(); const dec=sod/3600; const isWk=wd!=='Sat'&&wd!=='Sun'&&!_isMktHoliday(); let label,color,sep,kind;
   const DASH='\u00a0-\u00a0', GAP='\u00a0\u00a0';
   if(isWk&&dec>=9.5&&dec<16){ label='Market open'; color=MKTC.open; kind='open'; sep=GAP; }
