@@ -492,24 +492,17 @@ table.sig-mon td.sig-desc { color:var(--dim); font-size:0.75rem; }
 .mini-why { font-size:0.55rem; color:var(--dim); line-height:1.4; margin:1px 0 2px; white-space:normal;
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; height:5.6em; }
 .mini-why b { color:var(--white); font-weight:600; }
-#pos-banner { display:grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1.35fr); gap:6px 18px; align-items:center;
-  border:1px solid var(--border2); border-radius:8px; padding:10px 16px; margin:0 0 12px; background:rgba(127,127,160,0.06); }
+#pos-banner { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 12px; border:1px solid var(--border2); border-radius:6px;
+  padding:5px 12px; margin:0 0 10px; font-size:0.8rem; color:var(--dim); line-height:1.4; }
 #pos-banner:empty { display:none; }
-#pos-banner .pb-mkt { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; font-size:0.74rem; color:var(--dim); letter-spacing:0.03em; }
-#pos-banner .pb-mkt b { color:var(--white); font-weight:700; letter-spacing:0.06em; text-transform:uppercase; }
-#pos-banner .pb-lbl { font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--dim); margin-bottom:2px; }
-#pos-banner .pb-big { font-family:'Chakra Petch',sans-serif; font-size:1.7rem; font-weight:700; line-height:1.1; letter-spacing:0.03em; }
-#pos-banner .pb-sub { font-size:0.8rem; color:var(--white); margin-top:3px; line-height:1.35; }
-#pos-banner .pb-sub .pb-dim, #pos-banner .pb-local { color:var(--dim); }
-#pos-banner .pb-arrow { font-size:1.6rem; color:var(--dim); }
-#pos-banner .pb-next.pb-act .pb-big { color:var(--amber); }
-#pos-banner .pb-warn { grid-column:1/-1; color:var(--coral); font-size:0.8rem; }
-#pos-banner .c-sv { color:var(--teal); } #pos-banner .c-uv { color:var(--coral); } #pos-banner .c-cash { color:var(--dim); }
-@media (max-width: 640px){
-  #pos-banner { grid-template-columns: 1fr; padding:8px 12px; gap:6px; }
-  #pos-banner .pb-arrow { display:none; }
-  #pos-banner .pb-big { font-size:1.35rem; }
-}
+#pos-banner .pb-mkt b { color:var(--white); font-weight:600; font-size:0.7rem; letter-spacing:0.06em; text-transform:uppercase; }
+#pos-banner .pb-k { font-size:0.66rem; letter-spacing:0.08em; text-transform:uppercase; margin-right:6px; }
+#pos-banner .pb-sep { color:var(--border2); }
+#pos-banner .pb-note { margin-left:auto; font-size:0.66rem; font-style:italic; }
+#pos-banner .pb-warn { color:var(--coral); }
+#pos-banner b.c-sv { color:var(--teal); } #pos-banner b.c-uv { color:var(--coral); } #pos-banner b.c-cash { color:var(--white); font-weight:600; }
+#pos-banner .pb-local { color:var(--dim); }
+@media (max-width: 640px){ #pos-banner { font-size:0.74rem; padding:4px 10px; } #pos-banner .pb-sep { display:none; } #pos-banner .pb-note { margin-left:0; } }
 .act-badge { display:inline-block; font-size:0.66rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; padding:1px 6px; border-radius:3px; border:1px solid currentColor; vertical-align:middle; line-height:1.35; }
 .act-pending { color:var(--amber); } .act-done { color:var(--teal); } .act-wait { color:var(--dim); } .act-late { color:var(--coral); }
 .act-line { font-size:0.8rem; margin:3px 0 2px; } .act-line.act-warn { color:var(--coral); }
@@ -1890,47 +1883,28 @@ function renderPosBanner(){
   const el=document.getElementById('pos-banner'); if(!el) return;
   if(typeof DATA==='undefined' || !DATA || !DATA.bar_history || !DATA.bar_history.length) return;
   const A=_actionState(); if(!A) return;
-  const M=_mktState(), {sod}=_etNow(), td=_etDate();
-  const cls=p=>p==='LONG_TQQQ'?'c-sv':p==='LONG_SQQQ'?'c-uv':'c-cash';
-  const nm=p=>p==='LONG_TQQQ'?'TQQQ':p==='LONG_SQQQ'?'SQQQ':'CASH';
+  const M=_mktState(), {sod}=_etNow();
   const OPEN=34200, CLOSE=57600, PUB=64800;
-  const verb=(f,t)=> f===t ? (t==='CASH'?'Stay in cash':'Keep holding '+nm(t))
-    : t==='CASH' ? 'Sell '+nm(f)+' &rarr; cash' : f==='CASH' ? 'Buy '+nm(t) : 'Switch '+nm(f)+' &rarr; '+nm(t);
-  const nowEt=_clockIn(new Date(),'America/New_York')+' ET';
-  const mkt=`<div class="pb-mkt"><b>${M.t}</b><span>New York ${nowEt}</span><span>Rules: decided on the 4:00 PM ET close (published ~6 PM ET) &rarr; traded at the next 9:30 AM ET open</span></div>`;
-  let now, next, warn='';
+  const nm=p=>p==='LONG_TQQQ'?'TQQQ':p==='LONG_SQQQ'?'SQQQ':'Cash';
+  const pv=p=>`<b class="${p==='LONG_TQQQ'?'c-sv':p==='LONG_SQQQ'?'c-uv':'c-cash'}">${nm(p)}</b>`;
+  const loc=(ds,s)=>_tLbl(ds,s).replace(/^[^<]*ET/,''), D=t=>` <span class="pb-d">(${t})</span>`;
+  let pos, sig;
   if(A.phase==='pending'){
-    const held=A.from, since=_runStart(held), xd=A.execDay, loc=_tLbl(xd,OPEN).replace(/^[^<]*ET/,''), cd=_cdTo(xd,OPEN);
-    now = `<div class="pb-lbl">You should hold now</div><div class="pb-big ${cls(held)}">${nm(held)}</div>`
-      + `<div class="pb-sub">${A.change?`Until ${_dayPoss(xd)} 9:30 AM ET open`:(since?`Held since the ${_fmtDay(since)} open`:'')}</div>`;
-    const when = M.k==='pre' && xd===td ? `Pre-market now: place it for <b>today&rsquo;s 9:30 AM ET open</b>${loc} <span class="pb-dim">(${cd})</span>`
-      : M.k==='after' && A.decided===td ? `Decided on today&rsquo;s close. Trade at <b>${_dayPoss(xd)} 9:30 AM ET open</b>${loc} <span class="pb-dim">(${cd})</span>`
-      : `At <b>${_dayPoss(xd)} 9:30 AM ET open</b>${loc} <span class="pb-dim">(${cd})</span> &middot; decided on the ${_fmtDay(A.decided)} close`;
-    next = A.change
-      ? `<div class="pb-next pb-act"><div class="pb-lbl">Next action</div><div class="pb-big">${verb(A.from,A.to)}</div><div class="pb-sub">${when}</div></div>`
-      : `<div class="pb-next"><div class="pb-lbl">Next action</div><div class="pb-big ${cls(held)}">No trade &middot; ${verb(held,held)}</div>`
-        + `<div class="pb-sub">Nothing to do at ${_dayPoss(xd)} open. Next decision: ${_dayPoss(xd)} close (4:00 PM ET), published ~6 PM ET.</div></div>`;
+    const held=A.from, since=_runStart(held), xd=A.execDay;
+    pos = pv(held) + (!A.change && since ? ` since the ${_fmtDay(since)} open` : '');
+    sig = A.change ? `${pv(A.from)} &rarr; ${pv(A.to)} at ${_dayPoss(xd)} 9:30 AM ET open${loc(xd,OPEN)}${D(_cdTo(xd,OPEN))}`
+                   : `no change at ${_dayPoss(xd)} open; next update after ${_dayPoss(xd)} 4:00 PM ET close`;
   } else {
-    const held=A.held, xd=A.execDay, since=A.change?xd:_runStart(held)||xd;
-    const q=(LIVE&&LIVE.market&&LIVE.market.quotes)||{}, sym=held==='LONG_TQQQ'?'tqqq':held==='LONG_SQQQ'?'sqqq':null;
-    const fill = (A.change && sym && q[sym] && q[sym].asof_date===xd && q[sym].reg_open!=null) ? ` at $${(+q[sym].reg_open).toFixed(2)}` : '';
-    const sinceTxt = A.change ? (held==='CASH' ? `Sold at ${_dayPoss(xd)} 9:30 AM ET open` : `Bought at ${_dayPoss(xd)} 9:30 AM ET open${fill}`)
-      : `Held since the ${_fmtDay(since)} open`;
-    now = `<div class="pb-lbl">You should hold now</div><div class="pb-big ${cls(held)}">${nm(held)}</div><div class="pb-sub">${sinceTxt}</div>`;
-    const nx=A.nextExec, keep=held==='CASH'?'stay in cash':'keep holding '+nm(held);
-    if(A.phase==='session'){
-      next = `<div class="pb-next"><div class="pb-lbl">Next decision</div><div class="pb-big">At today&rsquo;s close</div>`
-        + `<div class="pb-sub">4:00 PM ET close${_tLbl(xd,CLOSE).replace(/^[^<]*ET/,'')} <span class="pb-dim">(${_cdTo(xd,CLOSE)})</span>, published ~6 PM ET. Any trade happens at ${_dayPoss(nx)} 9:30 AM ET open. Until then: <b>${keep}</b>.</div></div>`;
-    } else if(A.phase==='closing'){
-      next = `<div class="pb-next"><div class="pb-lbl">Next decision</div><div class="pb-big">Publishing ~6 PM ET</div>`
-        + `<div class="pb-sub">Today&rsquo;s close is in; the decision for ${_dayPoss(nx)} 9:30 AM ET open publishes ~6 PM ET ${sod<PUB?'<span class="pb-dim">('+_cdTo(xd,PUB)+')</span>':'<span class="pb-dim">(any minute)</span>'}. Until then: <b>${keep}</b>.</div></div>`;
-    } else {
-      next = `<div class="pb-next"><div class="pb-lbl">Next decision</div><div class="pb-big c-uv">Not published yet</div>`
-        + `<div class="pb-sub">The ${_fmtDay(xd)} close decision normally publishes ~6 PM ET. Check back before ${_dayPoss(nx)} 9:30 AM ET open.</div></div>`;
-      warn = `<div class="pb-warn">&#9888; The decision from the ${_fmtDay(xd)} close is late. "Hold now" assumes the ${_fmtDay(A.decided)} decision was carried out.</div>`;
-    }
+    const held=A.held, xd=A.execDay, since=A.change?null:_runStart(held);
+    pos = pv(held) + (A.change ? ` since ${_dayPoss(xd)} 9:30 AM ET open` : since ? ` since the ${_fmtDay(since)} open` : '');
+    sig = A.phase==='session' ? `next update after ${_dayPoss(xd)} 4:00 PM ET close${loc(xd,CLOSE)}${D(_cdTo(xd,CLOSE)+', published ~6 PM ET')}`
+        : A.phase==='closing' ? `today&rsquo;s close signal publishes ~6 PM ET${D(sod<PUB?_cdTo(xd,PUB):'any minute')}`
+        : `<span class="pb-warn">&#9888; the ${_fmtDay(xd)} close signal is not published yet (normally ~6 PM ET); position shown assumes the ${_fmtDay(A.decided)} signal</span>`;
   }
-  _setHtml(el, mkt + `<div class="pb-now">${now}</div><div class="pb-arrow">&rarr;</div>${next}` + warn);
+  _setHtml(el, `<span class="pb-mkt"><b>${M.t}</b> ${_clockIn(new Date(),'America/New_York')} ET</span><span class="pb-sep">|</span>`
+    + `<span><span class="pb-k">Strategy position</span>${pos}</span><span class="pb-sep">|</span>`
+    + `<span><span class="pb-k">Signal</span>${sig}</span>`
+    + `<span class="pb-note" title="Signals are computed on the 4:00 PM ET close (published ~6 PM ET) and modelled as filled at the next 9:30 AM ET open. Hypothetical model output for information only, not investment advice.">Model signal, not a recommendation</span>`);
 }
 function updateLivePosition(src){
   let o = _official(src); if(!o) return;
@@ -3267,24 +3241,24 @@ function renderSignalMonitor(histBar){
   let _why, explain;
   const _pk=kindOf(proj);
   if(inPos){
-    if(_pk==='cash'){ _why=`holding ${isSV?'TQQQ':'SQQQ'} &rarr; <b style="color:var(--cashc)">exit at the next open</b> &mdash; ${_firedExits.length>1?_firedExits.length+' exit rules fired':'an exit rule fired'}`;
+    if(_pk==='cash'){ _why=`holding ${isSV?'TQQQ':'SQQQ'} &rarr; <b style="color:var(--cashc)">exit signal for the next open</b> &mdash; ${_firedExits.length>1?_firedExits.length+' exit rules fired':'an exit rule fired'}`;
       const exTxt=_firedExits.length?('the <b>'+_firedExits.join('</b> + <b>')+'</b> rule'+(_firedExits.length>1?'s':'')+' fired'):'an exit rule fired';
-      explain=`<b>Exiting ${_instTxt}</b> at the next market open: ${exTxt}. Exits are structural — the strategy leaves when the trend breaks, not when it looks "overbought" (those Pine exits were removed in tuning). While the same-side entry conditions still hold, exits are suppressed.`;
-    } else if((isSV&&_pk==='uv')||(isUV&&_pk==='sv')){ _why=`an exit fired AND the opposite side's full setup aligned &rarr; <b style="color:${_pk==='sv'?'var(--teal)':'var(--coral)'}">reverse position</b>`;
-      explain=`<b>Reversing into ${_pk==='sv'?'TQQQ':'SQQQ'}</b> at the next open: the current position's exit fired on the same close that the opposite side completed its full entry alignment, so the strategy flips directly without a cash stop.`;
+      explain=`<b>${_instTxt} exit signal</b> for the next market open: ${exTxt}. Exits are structural — the strategy leaves when the trend breaks, not when it looks "overbought" (those Pine exits were removed in tuning). While the same-side entry conditions still hold, exits are suppressed.`;
+    } else if((isSV&&_pk==='uv')||(isUV&&_pk==='sv')){ _why=`an exit fired AND the opposite side's full setup aligned &rarr; <b style="color:${_pk==='sv'?'var(--teal)':'var(--coral)'}">reversal signal</b>`;
+      explain=`<b>Reversal signal into ${_pk==='sv'?'TQQQ':'SQQQ'}</b> for the next open: the current position's exit fired on the same close that the opposite side completed its full entry alignment, so the strategy flips directly without a cash stop.`;
     } else if(exHeld){ _why=`<b style="color:${POSC}">holding ${isSV?'TQQQ':'SQQQ'}</b> &mdash; <b style="color:var(--amber)">exit held</b>: the ${isSV?'TQQQ':'SQQQ'} entry setup is still aligned`;
       explain=`<b>Holding ${_instTxt} &mdash; exit held.</b> <b>${_heldNames.join('</b> + <b>')}</b> fired, but the ${isSV?'TQQQ':'SQQQ'} entry setup is still aligned on this close, so the exit is suppressed &mdash; the strategy won't sell into a bar where its own logic would buy. The trailing and hard stops always fire.`;
     } else { _why=`<b style="color:${POSC}">holding ${isSV?'TQQQ':'SQQQ'}</b> &mdash; no exit rule fired on this close`;
       explain=`<b>Holding ${_instTxt}.</b> None of the applicable exit rules fired on this close, so the position rides. Entry rows are context-only while in a trade; ${isSV?'the catastrophe trail back-stops':'the trailing and hard stops back-stop'} the trend rules. In a bull regime (QQQ above its 200-day SMA) only a VXN crash-spike or that trail can force TQQQ out — dips are held.`;
     }
-  } else if(_pk==='sv'){ _why=`full TQQQ alignment &rarr; <b style="color:var(--teal)">buy TQQQ at the next open</b>`;
-    explain=`<b>Entering TQQQ</b> at the next open: the close is back above its 20-day EMA and the VIX curve is not deeply backwardated. Entries are deliberately easy — the edge lives in the regime-gated exits, so the strategy is invested ~92% of the time.`;
-  } else if(_pk==='uv'){ _why=`full SQQQ alignment (incl. QQQ &lt; 200-day) &rarr; <b style="color:var(--coral)">buy SQQQ at the next open</b>`;
-    explain=`<b>Entering SQQQ (reduced size)</b> at the next open: the close is below its 20-day EMA, QQQ is under its 200-day SMA (the regime gate), the VIX curve is not in steep contango, and no oversold/exhaustion blocker vetoes it. SQQQ trades at reduced size, and bear entries are deliberately rare — ${(DATA.trades||[]).filter(t=>t.type==='LONG_SQQQ').length} of ${(DATA.trades||[]).length} backtest trades.`;
-  } else { _why=`neither side complete &rarr; <b style="color:var(--cashc)">stay in cash</b> &mdash; a side must hit its <i>full</i> set`;
+  } else if(_pk==='sv'){ _why=`full TQQQ alignment &rarr; <b style="color:var(--teal)">TQQQ signal for the next open</b>`;
+    explain=`<b>TQQQ entry signal</b> for the next open: the close is back above its 20-day EMA and the VIX curve is not deeply backwardated. Entries are deliberately easy — the edge lives in the regime-gated exits, so the strategy is invested ~92% of the time.`;
+  } else if(_pk==='uv'){ _why=`full SQQQ alignment (incl. QQQ &lt; 200-day) &rarr; <b style="color:var(--coral)">SQQQ signal for the next open</b>`;
+    explain=`<b>SQQQ entry signal (reduced size)</b> for the next open: the close is below its 20-day EMA, QQQ is under its 200-day SMA (the regime gate), the VIX curve is not in steep contango, and no oversold/exhaustion blocker vetoes it. SQQQ trades at reduced size, and bear entries are deliberately rare — ${(DATA.trades||[]).filter(t=>t.type==='LONG_SQQQ').length} of ${(DATA.trades||[]).length} backtest trades.`;
+  } else { _why=`neither side complete &rarr; <b style="color:var(--cashc)">cash signal</b> &mdash; a side must hit its <i>full</i> set`;
     explain=`<b>Cash.</b> TQQQ re-enters as soon as the close is above its 20-day EMA (backwardation guard clear); SQQQ needs the full bear set plus QQQ under its 200-day SMA. Cash is rare (~8% of days) — it only appears in transition windows.`;
   }
-  if(_as){ const _xo=`at the ${_fmtDay(_as.execDay)} 9:30 open`, fx=t=>(t||'').replace(/at the next (market )?open/g,_xo);
+  if(_as){ const _xo=`for the ${_fmtDay(_as.execDay)} 9:30 open`, fx=t=>(t||'').replace(/(at|for) the next (market )?open/g,_xo);
     _why=(_done?`<span style="color:var(--dim)">${_fmtDay(_as.decided)} close:</span> `:'')+fx(_why); explain=fx(explain); }
   const decisionLogic =
       `<div class="sig-logic"><span class="lbl">How it combines</span>`
@@ -3309,19 +3283,17 @@ function renderSignalMonitor(histBar){
     const note = `Signals evaluate on the <b>daily close</b> (confirmed once CBOE posts the day's EOD prints, ~<b>5:30pm&nbsp;ET</b>); the decision then executes at the <b>next market open</b> — no intraday repainting. If a position is open it is checked against the <b>exit</b> rules; any single one closes it. Hover the ${_clk} icons for refresh timing and the bars for each rule's current reading vs its trigger zone.`;
     const A=_as, _dd=A?_fmtDay(A.decided):b.date, _xd=A?_fmtDay(A.execDay):'next';
     const _badge=(k,t)=>`<span class="act-badge act-${k}">${t}</span>`;
-    const _verb=(from,to)=> to===from ? (to==='CASH'?'Stay in cash':'Hold '+_posName(to))
-      : to==='CASH' ? 'Sell '+_posName(from)+' &rarr; cash'
-      : from==='CASH' ? 'Buy '+_posName(to) : 'Switch '+_posName(from)+' &rarr; '+_posName(to);
+    const _verb=(from,to)=> to===from ? _posName(to)+', no change' : _posName(from)+' &rarr; '+_posName(to);
     let row1, timing='';
     if(!A || A.phase==='pending'){
       row1 = `<div><span class="lbl">Current position</span>${chip(curPos)}</div>`
         + `<div class="sig-proj-arrow">&rarr;</div>`
-        + `<div><span class="lbl lbl-proj">At ${A?_relDay(A.execDay)+'&rsquo;s':'the next'} 9:30 ET open${A&&_relDay(A.execDay)!==_xd?' ('+_xd+')':''}</span>${chip(proj)} ${_badge('pending', proj===curPos?'No trade':'Pending')}</div>`;
-      timing = `<div class="act-line">Action: <b>${_verb(curPos,proj)}</b> at the <b>${_xd} 9:30&nbsp;ET open</b> &mdash; decided on the ${_dd} close.</div>`;
+        + `<div><span class="lbl lbl-proj">At ${A?_dayPoss(A.execDay):'the next'} 9:30 ET open${A&&!/^the /.test(_dayPoss(A.execDay))?' ('+_xd+')':''}</span>${chip(proj)} ${_badge('pending', proj===curPos?'No change':'Pending')}</div>`;
+      timing = `<div class="act-line">Signal: <b>${_verb(curPos,proj)}</b> at the <b>${_xd} 9:30&nbsp;ET open</b> (from the ${_dd} close).</div>`;
     } else {
       const held=A.held, nx=_fmtDay(A.nextExec);
-      const doneTxt = A.change ? `${_verb(A.from,A.to)} &mdash; done at ${_relDay(A.execDay)==='today'?'today&rsquo;s':_xd} 9:30 open` : `no trade at the ${_xd} open`;
-      row1 = `<div><span class="lbl">Current position</span>${chip(held)} ${_badge('done','&#10003; '+(A.change?'Executed':'Held'))}</div>`
+      const doneTxt = A.change ? `Signal ${_verb(A.from,A.to)} took effect at ${_relDay(A.execDay)==='today'?'today&rsquo;s':'the '+_xd} 9:30 open` : `No change at the ${_xd} open`;
+      row1 = `<div><span class="lbl">Current position</span>${chip(held)} ${_badge('done','&#10003; '+(A.change?'In effect':'Unchanged'))}</div>`
         + `<div class="sig-proj-arrow">&rarr;</div>`
         + `<div><span class="lbl lbl-proj">Next decision</span><b class="sig-cash">${_relDay(A.execDay)==='today'?'Today&rsquo;s':_xd} close</b> ${_badge(A.phase==='late'?'late':'wait', A.phase==='session'?'Market open':A.phase==='closing'?'Awaiting close data':'Not published yet')}</div>`;
       timing = `<div class="act-line">&#10003; ${doneTxt} (decided on the ${_dd} close). `
@@ -3403,7 +3375,7 @@ function renderSignalMonitor(histBar){
       e:{'20 D EMA':coreRows[2][1], 'VIX3M:VIX1M':coreRows[4][1], 'Stoch %K':blockRows[0][1], 'ATR Vol Spec':blockRows[1][1], 'MFI':blockRows[2][1], 'Lockout':blockRows[3][1]},
       x:{} };
     let mh = (_as && _done)
-      ? `<div class="mini-pos">${posCell('Now',_as.held,'var(--yellow)')} <span class="act-badge act-done">&#10003; ${!_as.change?'held':_as.held==='CASH'?'sold':_as.from==='CASH'?'bought':'switched'} ${_relDay(_as.execDay)==='today'?'today':_fmtDay(_as.execDay)} 9:30</span> <span style="color:var(--dim)">&middot; next: ${_relDay(_as.execDay)==='today'?'today&rsquo;s':_fmtDay(_as.execDay)} close${_as.phase==='late'?' <span style="color:var(--coral)">(not published yet)</span>':''}</span></div>`
+      ? `<div class="mini-pos">${posCell('Now',_as.held,'var(--yellow)')} <span class="act-badge act-done">&#10003; ${_as.change?'since':'held'} ${_relDay(_as.execDay)==='today'?'today':_fmtDay(_as.execDay)} 9:30</span> <span style="color:var(--dim)">&middot; next: ${_relDay(_as.execDay)==='today'?'today&rsquo;s':_fmtDay(_as.execDay)} close${_as.phase==='late'?' <span style="color:var(--coral)">(not published yet)</span>':''}</span></div>`
       : `<div class="mini-pos">${posCell('Current',curPos,'var(--yellow)')} <span class="sig-proj-arrow">&rarr;</span> ${posCell(_as?_relDay(_as.execDay)+' 9:30':'Next open',proj,'var(--white)')}${_as&&proj!==curPos?' <span class="act-badge act-pending">Pending</span>':''}</div>`;
     const _tqMet=(tqBase?1:0)+(bwGuard?1:0);
     const _sqMet=((emaDist!=null&&emaDist<0)?1:0)+(b.qqq_below_sma200?1:0)
