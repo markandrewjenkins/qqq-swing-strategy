@@ -357,11 +357,12 @@ tr:hover td { background: #e3dbc6 }
 #mkt-dot { display:none; }   
 .mkt-sessbar { position:relative; display:inline-flex; width:170px; height:6px; border-radius:3px; overflow:hidden; background:#d8cfba; vertical-align:middle; }
 .mkt-sessbar .seg { height:100%; }
-.mkt-sessbar .c1 { width:16.7%; background:#ACC0E7; }
+.mkt-sessbar .c1 { width:16.7%; background:#ACC0E7; }   
 .mkt-sessbar .pre { width:22.9%; background:#D0B570; }
 .mkt-sessbar .reg { width:27.1%; background:#D49B5F; }
 .mkt-sessbar .aft { width:16.7%; background:#C892A0; }
-.mkt-sessbar .c2 { width:16.6%; background:#ACC0E7; }
+.mkt-sessbar .brk { width:4.2%; background:#4a4436; }   
+.mkt-sessbar .c2 { width:12.4%; background:#ACC0E7; }   
 .mkt-marker { position:absolute; top:-5px; height:16px; width:2px; background:#ffffff; }
 #mkt-countdown { color:var(--dim); font-weight:400; }
 .mkt-block { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; }
@@ -934,7 +935,7 @@ body.mob #m-menu::before { content:''; display:block; width:16px; height:12px;
       <div class="ph ph-live"><span>Live Chart</span>
         <div id="mkt-row">
           <span class="mkt-block"><span id="mkt-ico" class="mkt-ico"></span><span id="mkt-label">Market closed</span><span id="mkt-countdown"></span></span>
-          <span class="mkt-sessbar" title="Trading day timeline — the white marker is the current time in New York"><span class="seg c1"></span><span class="seg pre"></span><span class="seg reg"></span><span class="seg aft"></span><span class="seg c2"></span><span class="mkt-marker" id="mkt-marker"></span></span>
+          <span class="mkt-sessbar" title="Trading day timeline — the white marker is the current time in New York"><span class="seg c1"></span><span class="seg pre"></span><span class="seg reg"></span><span class="seg aft"></span><span class="seg brk"></span><span class="seg c2"></span><span class="mkt-marker" id="mkt-marker"></span></span>
         </div>
         <button id="cdl-fs" class="rp-btn" title="Full screen" onclick="toggleChartFs()" style="margin-left:auto;color:var(--yellow);font-variant-emoji:text">&#9974;&#65038; Full screen</button>
       </div>
@@ -1863,14 +1864,15 @@ function _tLbl(ds, sod){ const dt=_etToDate(ds,sod), et=_clockIn(dt,'America/New
 function _cdTo(ds, sod){ let s=Math.round((_etToDate(ds,sod)-Date.now())/1000); if(s<=0) return 'now';
   const d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60);
   return 'in '+(d?d+'d '+h+'h':h?h+'h '+m+'m':m+'m'); }
-function _mktState(){ const {wd,sod}=_etNow(), td=_etDate();
+function _mktState(){ const {wd,sod}=_etNow(), td=_etDate(), s=_sessAt(td,sod);
+  if(s==='overnight') return {k:'overnight', t:'Overnight session'};
+  if(s==='pre') return {k:'pre', t:'Pre-market'};
+  if(s==='regular') return {k:'regular', t:'Market open'};
+  if(s==='after') return {k:'after', t:'After-hours'};
+  if(s==='break') return {k:'break', t:'Daily break · market closed'};
   if(wd==='Sat'||wd==='Sun') return {k:'weekend', t:'Weekend · market closed'};
   if(_MKT_HOLIDAYS.has(td)) return {k:'holiday', t:'Market holiday · closed'};
-  if(sod<14400) return {k:'overnight', t:'Overnight · market closed'};
-  if(sod<34200) return {k:'pre', t:'Pre-market'};
-  if(sod<57600) return {k:'regular', t:'Market open'};
-  if(sod<72000) return {k:'after', t:'After-hours'};
-  return {k:'overnight', t:'Overnight · market closed'}; }
+  return {k:'closed', t:'Market closed'}; }
 function _dayWord(ds){ const td=_etDate(); if(ds===td) return 'today';
   const diff=Math.round((Date.parse(ds)-Date.parse(td))/86400000); if(diff===1) return 'tomorrow';
   if(diff>1 && diff<7) return new Date(ds+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long'});
@@ -2529,6 +2531,7 @@ async function loadLive(){
     const regular = _wk && _dec>=9.5 && _dec<16;
     const settle  = _wk && _dec>=16 && _dec<20.25;
     const premkt  = _wk && _dec>=4  && _dec<9.5;
+    const _ovn = _sessNow()==='overnight';
     const fresh = ageMin!=null && ageMin<=20;
     const live = regular && fresh;
     const phaseColor = regular?MKTC.open : premkt?MKTC.pre : settle?MKTC.after : MKTC.closed;
@@ -2537,14 +2540,14 @@ async function loadLive(){
     _setLiveDot(phaseActive, phaseColor);
     const feed=document.getElementById('lv-feed'), note=document.getElementById('lv-feed-note'), delay=document.getElementById('lv-delay');
     const feedColor = (regular ? MKTC.open : premkt ? MKTC.pre : settle ? MKTC.after : MKTC.closed);
-    if(feed){ feed.textContent = live ? 'LIVE' : regular ? 'DELAYED' : settle ? 'AFTER HOURS' : premkt ? 'PRE-MARKET' : 'CLOSED'; feed.style.color=feedColor; }
+    if(feed){ feed.textContent = live ? 'LIVE' : regular ? 'DELAYED' : settle ? 'AFTER HOURS' : premkt ? 'PRE-MARKET' : _ovn ? 'OVERNIGHT' : 'CLOSED'; feed.style.color=feedColor; }
     const tsPosted = _fresh(cv.vxn_date);
     if(note) note.textContent = live ? 'Quotes refresh every 5 mins, up to 15 mins delay'
                               : regular ? 'Live feed delay - showing last received quotes'
                               : settle  ? (tsPosted ? 'Quotes refresh every 5 mins, EOD prints now final'
                                                     : 'Quotes refresh every 5 mins, awaiting EOD prints')
                               : premkt  ? 'Quotes refresh every 5 mins where available'
-                              : 'Market closed - showing last close';
+                              : _ovn ? 'Overnight session - feed paused, showing last after-hours quotes' : 'Market closed - showing last close';
     if(delay) delay.style.display = (live||regular||settle) ? '' : 'none';
     const _qtimes = Object.values(q).map(x=>x&&x.time).filter(Boolean).map(t=>+new Date(t)).filter(n=>!isNaN(n));
     const _dataAsOf = _qtimes.length ? new Date(Math.max(..._qtimes)) : (L.generated_utc?new Date(L.generated_utc):null);
@@ -2611,7 +2614,21 @@ const _MKT_HOLIDAYS=new Set([
 function _etDate(){ return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
 function _isMktHoliday(){ return _MKT_HOLIDAYS.has(_etDate()); }
 function _fmtDur(s){ if(s<0)s=0; const h=Math.floor(s/3600); const m=Math.floor((s%3600)/60); return h>0?(h+'h '+m+'m'):(m+'m'); }
-function _nextPhase(){ const {wd,sod}=_etNow(); const PRE=14400,OPEN=34200,CLOSE=57600,AFT=72000,DAY=86400; const isWk=wd!=='Sat'&&wd!=='Sun'&&!_isMktHoliday(); if(isWk&&sod>=PRE&&sod<OPEN) return {verb:'Market opens',secs:OPEN-sod}; if(isWk&&sod>=OPEN&&sod<CLOSE) return {verb:'Regular hours end',secs:CLOSE-sod}; if(isWk&&sod>=CLOSE&&sod<AFT) return {verb:'Market closes',secs:AFT-sod}; const idx={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[wd]; const toFour=(sod<PRE)?(PRE-sod):(DAY-sod+PRE); const land=(sod<PRE)?idx:((idx+1)%7); let extra=0; if(land===6)extra=2; else if(land===0)extra=1; return {verb:'Pre-market opens',secs:toFour+extra*DAY}; }
+function _dsAdd(ds,k){ return new Date(Date.parse(ds+'T12:00:00Z')+k*86400000).toISOString().slice(0,10); }
+function _sessAt(ds,sod){ const td=_isTradingDay(ds), tmr=_isTradingDay(_dsAdd(ds,1));
+  if(sod<14400) return td?'overnight':'closed';
+  if(sod>=75600) return tmr?'overnight':'closed';
+  if(!td) return 'closed';
+  if(sod<34200) return 'pre'; if(sod<57600) return 'regular'; if(sod<72000) return 'after';
+  return tmr?'break':'closed'; }
+function _sessNow(){ return _sessAt(_etDate(), _etNow().sod); }
+const _PH_VERB={overnight:'Overnight session opens', pre:'Pre-market opens', regular:'Market opens', after:'Regular hours end'};
+function _nextPhase(){ const ds=_etDate(), sod=_etNow().sod, cur=_sessAt(ds,sod), B=[0,14400,34200,57600,72000,75600];
+  for(let k=0;k<10;k++){ const d=_dsAdd(ds,k);
+    for(const b of B){ const at=k*86400+b; if(at<=sod) continue; const nx=_sessAt(d,b); if(nx===cur) continue;
+      const verb=_PH_VERB[nx] || (cur==='overnight'?'Overnight session ends':'Market closes');
+      return {verb, secs:at-sod}; } }
+  return {verb:'Pre-market opens', secs:0}; }
 function toEtClock(iso){ if(!iso) return '\u2014'; try{ return new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour12:false,hour:'2-digit',minute:'2-digit'}).format(new Date(iso)); }catch(_){ return '\u2014'; } }
 const MKTC = Object.assign({}, MKTC_THEME[THEME]);
 function _setLiveDot(active, color){
@@ -2645,6 +2662,7 @@ function updateMarket(){
   if(isWk&&dec>=9.5&&dec<16){ label='Market open'; color=MKTC.open; kind='open'; sep=GAP; }
   else if(isWk&&dec>=4&&dec<9.5){ label='Pre-market'; color=MKTC.pre; kind='pre'; sep=GAP; }
   else if(isWk&&dec>=16&&dec<20){ label='After hours'; color=MKTC.after; kind='after'; sep=GAP; }
+  else if(_sessNow()==='overnight'){ label='Overnight session'; color=MKTC.closed; kind='closed'; sep=GAP; }
   else { label='Market closed'; color=MKTC.closed; kind='closed'; sep=GAP; }
   const ico=document.getElementById('mkt-ico'), lab=document.getElementById('mkt-label'), mk=document.getElementById('mkt-marker'), cd=document.getElementById('mkt-countdown');
   if(ico){ ico.innerHTML=_mktSVG(kind); ico.style.color=color; }
