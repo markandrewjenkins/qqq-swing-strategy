@@ -3041,13 +3041,16 @@ function renderSignalMonitor(histBar){
   const isSV = curPos==='LONG_TQQQ', isUV = curPos==='LONG_SQQQ';
   const POSC  = isUV ? 'var(--coral)'    : 'var(--teal)';
   const POSCM = isUV ? 'var(--coralmut)' : 'var(--tealmut)';
-  const tag=(k,dull)=>{ const d=(dull===undefined)?inPos:dull;
+  const _rev = inPos && proj!=='CASH' && proj!==curPos;
+  const _eDim = inPos && !_rev;
+  const tag=(k,dull)=>{ const d=(dull===undefined)?_eDim:dull;
     if(k==='TQQQ') return `<span class="sig-ind" style="color:${d?'var(--tealmut)':'var(--teal)'};font-weight:700">TQQQ</span>`;
     if(k==='SQQQ') return `<span class="sig-ind" style="color:${d?'var(--coralmut)':'var(--coral)'};font-weight:700">SQQQ</span>`;
     if(k==='NA')   return '<span style="color:var(--namut);font-weight:700">N/A</span>';
     if(k==='BLOCK')return `<span class="sig-ind" style="color:var(--cashc);font-weight:700">Blocks</span>`;
     if(k==='BULL') return `<span class="sig-ind" style="color:var(--teal);font-weight:700">Bullish</span>`;
     if(k==='BEAR') return `<span class="sig-ind" style="color:var(--coral);font-weight:700">Bearish</span>`;
+    if(k==='NEU')  return `<span class="sig-ind" style="color:${d?'var(--namut)':'var(--dimwhite)'};font-weight:700" title="Neutral: favours neither side and blocks neither">Neutral</span>`;
     return `<span class="sig-ind" style="color:${d?'var(--cashmut)':'var(--cashc)'};font-weight:700">Cash</span>`; };
   const num=(v,d=2)=>v==null||isNaN(v)?'<span style="color:var(--dim)">—</span>':(+v).toFixed(d);
   const pct=(v,d=1)=>v==null||isNaN(v)?'<span style="color:var(--dim)">—</span>':(v>=0?'+':'')+(v*100).toFixed(d)+'%';
@@ -3056,7 +3059,7 @@ function renderSignalMonitor(histBar){
     if(c==='P') return (hit&&!trig&&inPos)?{fill:POSC,op:0.95}:{fill:POSCM,op:0.4};
     if(c==='C') return trig?{fill:CASHB,op:1}:((hit&&inPos)?{fill:POSC,op:0.95}:{fill:CASHD,op:1});
     if(c==='d') return {fill:'var(--cashmut)',op:0.5};
-    if(inPos){ const f={r:'var(--coralmut)',t:'var(--tealmut)',n:'var(--gray)'}[c]; return {fill:f,op:0.4}; }
+    if(_eDim){ const f={r:'var(--coralmut)',t:'var(--tealmut)',n:'var(--gray)'}[c]; return {fill:f,op:0.4}; }
     if(hit){ const f={r:'var(--coral)',t:'var(--teal)',n:'var(--cashc)'}[c]; return {fill:f,op:0.95}; }
     const f={r:'var(--coral)',t:'var(--teal)',n:'var(--gray)'}[c]; return {fill:f,op:0.4}; };
   let _hcn=0;
@@ -3230,8 +3233,8 @@ function renderSignalMonitor(histBar){
   const DOT = ' <span style="color:var(--border2)">&middot;</span> ';
   const _pips=(n,tot,col)=>{let s='';for(let k=0;k<tot;k++)s+=`<span style="color:${k<n?col:'var(--border2)'}">&#9679;</span>`;return s;};
   const entryMix = `<div class="sig-proj-mixline"><span class="lbl">Entry status</span>`
-    + `<span class="vt-sv"${inPos?' style="color:var(--tealmut)"':''}>TQQQ setup ${b.long_tqqq?'ALIGNED':'not aligned'}</span>${DOT}`
-    + `<span class="vt-uv"${inPos?' style="color:var(--coralmut)"':''}>SQQQ setup ${b.long_sqqq?'ALIGNED':'not aligned'}</span>${DOT}`
+    + `<span class="vt-sv"${_eDim?' style="color:var(--tealmut)"':''}>TQQQ setup ${b.long_tqqq?'ALIGNED':'not aligned'}</span>${DOT}`
+    + `<span class="vt-uv"${_eDim?' style="color:var(--coralmut)"':''}>SQQQ setup ${b.long_sqqq?'ALIGNED':'not aligned'}</span>${DOT}`
     + `<span class="sig-rf">(entries evaluate on every daily close)</span></div>`;
   const exitMix = `<div class="sig-proj-mixline" style="margin-bottom:7px"><span class="lbl">Exit indicator mix</span>`
     + `<b style="color:var(--teal)">${exHold} hold</b>${DOT}<b style="color:var(--coral)">${exExit} exit</b>${exHeld?`${DOT}<b style="color:var(--amber)">${exHeld} overridden</b>`:''}`
@@ -3317,7 +3320,7 @@ function renderSignalMonitor(histBar){
   const _bb=(s,c)=>s?s:`<span style="color:var(${c})">N/A</span>`;
   const gcell=g=>g?gaugeHtml(g.lo,g.hi,g.z,g.v,g.tip,g.fmt,{nolab:g.nolab,dull:g.dull,trig:g.trig,hatch:g.hatch}):'';
   const curCell=(cur,g,dull)=>`<td><div class="cur-cell"><span class="cur-val" style="color:${dull?'var(--dimwhite)':'var(--white)'}">${cur}</span><span class="cur-clk">${_compClk}</span><span class="cur-bar">${g?gaugeHtml(g.lo,g.hi,g.z,g.v,g.tip,g.fmt,{nolab:g.nolab,dull:dull||g.dull,trig:g.trig,hatch:g.hatch}):''}</span></div></td>`;
-  const rowHtml=(r,dull=inPos)=>`<tr><td class="sig-name">${r[0]}</td><td class="sig-desc">${_ds(r[1])}</td>`
+  const rowHtml=(r,dull=_eDim)=>`<tr><td class="sig-name">${r[0]}</td><td class="sig-desc">${_ds(r[1])}</td>`
     +`<td style="color:var(--teal)">${_bb(r[2],'--teal')}</td><td style="color:var(--coral)">${_bb(r[3],'--coral')}</td>`
     +curCell(r[4],r[6],dull)+`<td>${tag(r[5],dull)}</td></tr>`;
   const _div=(txt,cls)=>`<tr class="sig-divider${cls?' '+cls:''}"><td colspan="6">${txt}</td></tr>`;
@@ -3349,13 +3352,14 @@ function renderSignalMonitor(histBar){
   document.getElementById('signal-monitor').innerHTML=head+body;
   if(document.getElementById('mini-monitor')){
     const stripTags=h=>(''+h).replace(/<[^>]*>/g,'');
-    const mSig=(s,dull)=>{ const d=(dull===undefined)?inPos:dull;
+    const mSig=(s,dull)=>{ const d=(dull===undefined)?_eDim:dull;
       if(s==='TQQQ') return `<span style="color:${d?'var(--tealmut)':'var(--teal)'}">TQQQ</span>`;
       if(s==='SQQQ') return `<span style="color:${d?'var(--coralmut)':'var(--coral)'}">SQQQ</span>`;
       if(s==='BLOCK')return `<span style="color:var(--cashc)">Block</span>`;
       if(s==='NA')   return '<span style="color:var(--namut)">N/A</span>';
       if(s==='BULL') return `<span style="color:var(--teal)">Bullish</span>`;
       if(s==='BEAR') return `<span style="color:var(--coral)">Bearish</span>`;
+      if(s==='NEU')  return `<span style="color:${d?'var(--namut)':'var(--dimwhite)'}" title="Neutral: favours neither side and blocks neither">Neutral</span>`;
       return `<span style="color:${d?'var(--cashmut)':'var(--cashc)'}">Cash</span>`; };
     const mStat=i=>{ const s=exState(i);
       if(s==='exit') return '<span style="color:var(--cashc)">Exit</span>';
@@ -3382,7 +3386,7 @@ function renderSignalMonitor(histBar){
       +(!(b.contango!=null&&b.contango>_m4.q2)?1:0)
       +((b.stoch_k==null||b.stoch_k>=_m4.q3)&&(b.mfi==null||b.mfi>=_m4.q4)&&!b.sqqq_lock?1:0);
     const _cmbo = inPos
-      ? `Hold ${_pips(exHold,nApplicable,holdColor)} ${exHold}/${nApplicable} &nbsp; Exit ${_pips(exExit,nApplicable,'var(--cashc)')} ${exExit}/${nApplicable}${exHeld?` &nbsp; <span style="color:var(--amber)">Overridden ${exHeld}</span>`:''}`
+      ? `Hold ${_pips(exHold,nApplicable,holdColor)} ${exHold}/${nApplicable} &nbsp; Exit ${_pips(exExit,nApplicable,'var(--cashc)')} ${exExit}/${nApplicable}${exHeld?` &nbsp; <span style="color:var(--amber)">Overridden ${exHeld}</span>`:''}${_rev?(proj==='LONG_SQQQ'?` &nbsp; Enter SQQQ ${_pips(_sqMet,4,'var(--coral)')} ${_sqMet}/4`:` &nbsp; Enter TQQQ ${_pips(_tqMet,2,'var(--teal)')} ${_tqMet}/2`):''}`
       : `Enter TQQQ ${_pips(_tqMet,2,'var(--teal)')} ${_tqMet}/2 &nbsp; Enter SQQQ ${_pips(_sqMet,4,'var(--coral)')} ${_sqMet}/4`;
     mh+=`<div class="mini-combo"><span>${_cmbo}</span></div>`;
     mh+=`<div class="mini-why">${explain}</div>`;
@@ -3399,12 +3403,12 @@ function renderSignalMonitor(histBar){
     mh+=mRow('Stretch', _stG, _stExt==null?'—':((_stExt>=0?'+':'')+Math.round(_stExt*100)+'%'),
       isUV?'<span style="color:var(--namut)">N/A</span>':_stOn?'<span style="color:var(--cashc)">Cut</span>':'<span style="color:var(--teal)">Full</span>', isUV||!_stOn);
     mh+=mSub('Entry indicators','e');
-    mh+=mRow('20 D EMA', gEma, (emaDist==null?'—':(emaDist>=0?'Above':'Below')), mSig(coreRows[2][5]), inPos);
-    mh+=mRow('VIX3M:VIX1M', gCt, stripTags(''+coreRows[4][4]), mSig(coreRows[4][5]), inPos);
-    mh+=mRow('Stoch %K', gK, stripTags(''+num(b.stoch_k,0)), mSig(blockRows[0][5]), inPos);
-    mh+=mRow('ATR Vol Spec', gAtr, stripTags(''+num(b.atr_sig,0)), mSig(blockRows[1][5]), inPos);
-    mh+=mRow('MFI', gMfi, stripTags(''+num(b.mfi,0)), mSig(blockRows[2][5]), inPos);
-    mh+=mRow('Lockout', null, b.sqqq_lock?'Locked':'Clear', mSig(blockRows[3][5]), inPos);
+    mh+=mRow('20 D EMA', gEma, (emaDist==null?'—':(emaDist>=0?'Above':'Below')), mSig(coreRows[2][5]), _eDim);
+    mh+=mRow('VIX3M:VIX1M', gCt, stripTags(''+coreRows[4][4]), mSig(coreRows[4][5]), _eDim);
+    mh+=mRow('Stoch %K', gK, stripTags(''+num(b.stoch_k,0)), mSig(blockRows[0][5]), _eDim);
+    mh+=mRow('ATR Vol Spec', gAtr, stripTags(''+num(b.atr_sig,0)), mSig(blockRows[1][5]), _eDim);
+    mh+=mRow('MFI', gMfi, stripTags(''+num(b.mfi,0)), mSig(blockRows[2][5]), _eDim);
+    mh+=mRow('Lockout', null, b.sqqq_lock?'Locked':'Clear', mSig(blockRows[3][5]), _eDim);
     mh+=mSub('Exit indicators','x');
     [0,1,2,3,4,5,6].forEach(i=>{ mh+=mExit(i); });
     _tipSec=null;
