@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-12-08T21:20:28+00:00",
+  "generated_utc": "2026-12-08T21:25:26+00:00",
   "market": {
     "vxn_used": 32.44,
-    "vix_used": 21.71,
+    "vix_used": 21.68,
     "vix3m_used": 22.78,
     "curve": {
       "vxn": 32.44,
@@ -35,19 +35,19 @@
         "source": "cboe"
       },
       "vix": {
-        "price": 21.71,
+        "price": 21.68,
         "prev_close": 23.26,
-        "change_pct": -0.066638,
+        "change_pct": -0.067928,
         "session": "regular",
         "asof_date": "2026-12-08",
         "prev_date": "2026-12-07",
-        "regular_price": 21.71,
-        "regular_change": -0.066638,
+        "regular_price": 21.68,
+        "regular_change": -0.067928,
         "reg_open": 22.66,
         "ext_price": null,
         "ext_change": null,
-        "reg_time": "2026-12-08T21:00:00+00:00",
-        "time": "2026-12-08T21:00:00+00:00"
+        "reg_time": "2026-12-08T21:05:00+00:00",
+        "time": "2026-12-08T21:05:00+00:00"
       },
       "vix3m": {
         "price": 22.78,
@@ -77,7 +77,7 @@
         "ext_price": null,
         "ext_change": null,
         "reg_time": "2026-12-08T21:00:00+00:00",
-        "time": "2026-12-08T21:20:12+00:00"
+        "time": "2026-12-08T21:25:28+00:00"
       },
       "tqqq": {
         "price": 48.1601,
@@ -89,10 +89,10 @@
         "regular_price": 48.1601,
         "regular_change": 0.025993,
         "reg_open": 47.46,
-        "ext_price": 48.08,
-        "ext_change": -0.001663,
+        "ext_price": 48.03,
+        "ext_change": -0.002701,
         "reg_time": "2026-12-08T21:00:00+00:00",
-        "time": "2026-12-08T21:20:27+00:00"
+        "time": "2026-12-08T21:25:21+00:00"
       },
       "sqqq": {
         "price": 45.7519,
@@ -104,10 +104,10 @@
         "regular_price": 45.7519,
         "regular_change": -0.025934,
         "reg_open": 46.46,
-        "ext_price": 45.8116,
-        "ext_change": 0.001305,
+        "ext_price": 45.85,
+        "ext_change": 0.002144,
         "reg_time": "2026-12-08T21:00:00+00:00",
-        "time": "2026-12-08T21:20:25+00:00"
+        "time": "2026-12-08T21:25:16+00:00"
       },
       "qqq": {
         "price": 649.44,
@@ -119,10 +119,10 @@
         "regular_price": 649.44,
         "regular_change": 0.008729,
         "reg_open": 646.23,
-        "ext_price": 649.04,
-        "ext_change": -0.000616,
+        "ext_price": 648.91,
+        "ext_change": -0.000816,
         "reg_time": "2026-12-08T21:00:00+00:00",
-        "time": "2026-12-08T21:20:12+00:00"
+        "time": "2026-12-08T21:25:28+00:00"
       },
       "spy": {
         "price": 723.91,
@@ -134,10 +134,10 @@
         "regular_price": 723.91,
         "regular_change": 0.00444,
         "reg_open": 722.79,
-        "ext_price": 723.45,
-        "ext_change": -0.000635,
+        "ext_price": 723.35,
+        "ext_change": -0.000774,
         "reg_time": "2026-12-08T21:00:00+00:00",
-        "time": "2026-12-08T21:20:11+00:00"
+        "time": "2026-12-08T21:25:24+00:00"
       },
       "upro": {
         "price": 119.6769,
@@ -149,10 +149,10 @@
         "regular_price": 119.6769,
         "regular_change": 0.012838,
         "reg_open": 119.15,
-        "ext_price": 119.4331,
-        "ext_change": -0.002037,
+        "ext_price": 119.4929,
+        "ext_change": -0.001537,
         "reg_time": "2026-12-08T21:00:00+00:00",
-        "time": "2026-12-08T21:19:23+00:00"
+        "time": "2026-12-08T21:22:02+00:00"
       },
       "spxu": {
         "price": 39.63,
@@ -164,10 +164,10 @@
         "regular_price": 39.63,
         "regular_change": -0.01209,
         "reg_open": 39.81,
-        "ext_price": 39.71,
-        "ext_change": 0.002019,
+        "ext_price": 39.7012,
+        "ext_change": 0.001797,
         "reg_time": "2026-12-08T21:00:00+00:00",
-        "time": "2026-12-08T21:18:30+00:00"
+        "time": "2026-12-08T21:25:08+00:00"
       },
       "spx": {
         "price": 7257.0801,
@@ -187,7 +187,7 @@
     }
   },
   "derived": {
-    "contango": 0.049286,
+    "contango": 0.050738,
     "contango_live": true,
     "contango_asof": "2026-12-08",
     "yc_spread": null,
