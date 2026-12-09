@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-09T13:05:26+00:00",
+  "generated_utc": "2026-12-09T13:10:29+00:00",
   "market": {
     "vxn_used": 30.5,
     "vix_used": 21.83,
@@ -44,10 +44,10 @@
         "regular_price": 21.83,
         "regular_change": -0.061479,
         "reg_open": 22.66,
-        "ext_price": 22.24,
-        "ext_change": 0.018781,
+        "ext_price": 22.3,
+        "ext_change": 0.02153,
         "reg_time": "2026-12-08T21:10:00+00:00",
-        "time": "2026-12-09T12:50:16+00:00"
+        "time": "2026-12-09T12:55:16+00:00"
       },
       "vix3m": {
         "price": 22.82,
@@ -77,7 +77,7 @@
         "ext_price": null,
         "ext_change": null,
         "reg_time": "2026-12-08T21:00:00+00:00",
-        "time": "2026-12-09T13:05:43+00:00"
+        "time": "2026-12-09T13:10:22+00:00"
       },
       "tqqq": {
         "price": 48.1601,
@@ -89,23 +89,25 @@
         "regular_price": 48.1601,
         "regular_change": 0.025993,
         "reg_open": 47.46,
-        "ext_price": 47.4258,
-        "ext_change": -0.015247,
+        "ext_price": 47.6,
+        "ext_change": -0.01163,
         "reg_time": "2026-12-08T21:00:00+00:00",
-        "time": "2026-12-09T13:05:26+00:00"
+        "time": "2026-12-09T13:10:29+00:00"
       },
       "sqqq": {
-        "price": null,
-        "prev_close": null,
-        "change_pct": null,
-        "session": null,
-        "asof_date": null,
-        "regular_price": null,
-        "regular_change": null,
-        "ext_price": null,
-        "ext_change": null,
-        "reg_time": null,
-        "time": null
+        "price": 45.7519,
+        "prev_close": 46.97,
+        "change_pct": -0.025934,
+        "session": "pre",
+        "asof_date": "2026-12-08",
+        "prev_date": "2026-12-07",
+        "regular_price": 45.7519,
+        "regular_change": -0.025934,
+        "reg_open": 46.46,
+        "ext_price": 46.2805,
+        "ext_change": 0.011554,
+        "reg_time": "2026-12-08T21:00:00+00:00",
+        "time": "2026-12-09T13:10:30+00:00"
       },
       "qqq": {
         "price": 649.44,
@@ -117,10 +119,10 @@
         "regular_price": 649.44,
         "regular_change": 0.008729,
         "reg_open": 646.23,
-        "ext_price": 646.32,
-        "ext_change": -0.004804,
+        "ext_price": 647.09,
+        "ext_change": -0.003619,
         "reg_time": "2026-12-08T21:00:00+00:00",
-        "time": "2026-12-09T13:05:43+00:00"
+        "time": "2026-12-09T13:10:22+00:00"
       },
       "spy": {
         "price": 723.91,
@@ -132,10 +134,10 @@
         "regular_price": 723.91,
         "regular_change": 0.00444,
         "reg_open": 722.79,
-        "ext_price": 722.32,
-        "ext_change": -0.002196,
+        "ext_price": 722.76,
+        "ext_change": -0.001589,
         "reg_time": "2026-12-08T21:00:00+00:00",
-        "time": "2026-12-09T13:05:47+00:00"
+        "time": "2026-12-09T13:10:25+00:00"
       },
       "upro": {
         "price": 119.6769,
@@ -162,10 +164,10 @@
         "regular_price": 39.63,
         "regular_change": -0.01209,
         "reg_open": 39.81,
-        "ext_price": 39.92,
-        "ext_change": 0.007318,
+        "ext_price": 39.77,
+        "ext_change": 0.003533,
         "reg_time": "2026-12-08T21:00:00+00:00",
-        "time": "2026-12-09T13:04:48+00:00"
+        "time": "2026-12-09T13:08:47+00:00"
       },
       "spx": {
         "price": 7257.0801,
@@ -196,10 +198,11 @@
     "date": "2026-12-08",
     "position": "LONG_SQQQ",
     "signal": "LONG_SQQQ",
-    "open_pnl": -0.014941,
+    "open_pnl": -0.013823,
     "equity": 561574397.16,
     "entry_date": "2026-12-07",
-    "entry_price": 46.3932
+    "entry_price": 46.3932,
+    "open_pnl_live": true
   },
   "note": "VXN/VIX/VIX3M are CBOE end-of-day (re-fetched only after the ~5:30pm ET post; cached intraday) with Yahoo intraday overrides. ETF quotes are Yahoo intraday (~5-15 min delayed). Signals finalize on the daily close and trade the next market open."
 }
