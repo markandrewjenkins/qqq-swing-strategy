@@ -1,36 +1,36 @@
 {
-  "generated_utc": "2026-12-09T22:45:32+00:00",
+  "generated_utc": "2026-12-09T22:50:27+00:00",
   "market": {
-    "vxn_used": 30.5,
+    "vxn_used": 28.87,
     "vix_used": 20.73,
     "vix3m_used": 22.08,
     "curve": {
-      "vxn": 30.5,
-      "vxn_date": "2026-12-08",
-      "vxn_chg": -0.059803,
+      "vxn": 28.87,
+      "vxn_date": "2026-12-09",
+      "vxn_chg": -0.053443,
       "vxn_ref": 30.5,
       "vix": 21.83,
       "vix_date": "2026-12-08",
       "vix_chg": -0.061479,
       "vix_ref": 21.83,
-      "vix3m": 22.82,
-      "vix3m_date": "2026-12-08",
-      "vix3m_chg": -0.041176,
+      "vix3m": 22.08,
+      "vix3m_date": "2026-12-09",
+      "vix3m_chg": -0.032428,
       "vix3m_ref": 22.82
     },
     "quotes": {
       "vxn": {
-        "price": 30.5,
+        "price": 28.87,
         "prev_close": 30.5,
-        "change_pct": 0.0,
+        "change_pct": -0.053443,
         "session": "closed",
-        "asof_date": "2026-12-08",
-        "regular_price": 30.5,
-        "regular_change": -0.059803,
+        "asof_date": "2026-12-09",
+        "regular_price": 28.87,
+        "regular_change": -0.053443,
         "ext_price": null,
         "ext_change": null,
-        "reg_time": "2026-12-08T20:15:00+00:00",
-        "time": "2026-12-08T20:15:00+00:00",
+        "reg_time": "2026-12-09T20:15:00+00:00",
+        "time": "2026-12-09T20:15:00+00:00",
         "prev_date": null,
         "source": "cboe"
       },
@@ -77,22 +77,22 @@
         "ext_price": null,
         "ext_change": null,
         "reg_time": "2026-12-09T21:00:00+00:00",
-        "time": "2026-12-09T22:45:30+00:00"
+        "time": "2026-12-09T22:50:16+00:00"
       },
       "tqqq": {
-        "price": 49.3016,
+        "price": 49.3,
         "prev_close": 48.1601,
-        "change_pct": 0.023702,
+        "change_pct": 0.023669,
         "session": "post",
         "asof_date": "2026-12-09",
         "prev_date": "2026-12-08",
-        "regular_price": 49.3016,
-        "regular_change": 0.023702,
+        "regular_price": 49.3,
+        "regular_change": 0.023669,
         "reg_open": 47.492,
-        "ext_price": 49.9491,
-        "ext_change": 0.013133,
+        "ext_price": 50.12,
+        "ext_change": 0.016633,
         "reg_time": "2026-12-09T21:00:00+00:00",
-        "time": "2026-12-09T22:45:31+00:00"
+        "time": "2026-12-09T22:50:27+00:00"
       },
       "sqqq": {
         "price": 44.68,
@@ -104,10 +104,10 @@
         "regular_price": 44.68,
         "regular_change": -0.023429,
         "reg_open": 46.39,
-        "ext_price": 44.13,
-        "ext_change": -0.01231,
+        "ext_price": 43.91,
+        "ext_change": -0.017234,
         "reg_time": "2026-12-09T21:00:00+00:00",
-        "time": "2026-12-09T22:45:22+00:00"
+        "time": "2026-12-09T22:50:26+00:00"
       },
       "qqq": {
         "price": 654.65,
@@ -119,10 +119,10 @@
         "regular_price": 654.65,
         "regular_change": 0.008022,
         "reg_open": 646.61,
-        "ext_price": 657.43,
-        "ext_change": 0.004247,
+        "ext_price": 658.09,
+        "ext_change": 0.005255,
         "reg_time": "2026-12-09T21:00:00+00:00",
-        "time": "2026-12-09T22:45:30+00:00"
+        "time": "2026-12-09T22:50:16+00:00"
       },
       "spy": {
         "price": 725.15,
@@ -133,11 +133,11 @@
         "prev_date": "2026-12-08",
         "regular_price": 725.15,
         "regular_change": 0.001713,
-        "reg_open": 722.22,
-        "ext_price": 726.7,
-        "ext_change": 0.002137,
+        "reg_open": 723.2501,
+        "ext_price": 727.06,
+        "ext_change": 0.002634,
         "reg_time": "2026-12-09T21:00:00+00:00",
-        "time": "2026-12-09T22:45:19+00:00"
+        "time": "2026-12-09T22:49:18+00:00"
       },
       "upro": {
         "price": 120.26,
@@ -167,7 +167,7 @@
         "ext_price": 39.3464,
         "ext_change": -0.00212,
         "reg_time": "2026-12-09T21:00:00+00:00",
-        "time": "2026-12-09T22:29:35+00:00"
+        "time": "2026-12-09T22:33:25+00:00"
       },
       "spx": {
         "price": 7258.0698,
