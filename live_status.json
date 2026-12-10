@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-10T00:10:26+00:00",
+  "generated_utc": "2026-12-10T00:15:35+00:00",
   "market": {
     "vxn_used": 28.87,
     "vix_used": 20.73,
@@ -77,22 +77,22 @@
         "ext_price": null,
         "ext_change": null,
         "reg_time": "2026-12-09T21:00:00+00:00",
-        "time": "2026-12-10T00:09:55+00:00"
+        "time": "2026-12-10T00:13:57+00:00"
       },
       "tqqq": {
-        "price": 49.3,
+        "price": 49.3016,
         "prev_close": 48.1601,
-        "change_pct": 0.023669,
+        "change_pct": 0.023702,
         "session": "post",
         "asof_date": "2026-12-09",
         "prev_date": "2026-12-08",
-        "regular_price": 49.3,
-        "regular_change": 0.023669,
+        "regular_price": 49.3016,
+        "regular_change": 0.023702,
         "reg_open": 47.492,
-        "ext_price": 49.7998,
-        "ext_change": 0.010138,
+        "ext_price": 49.72,
+        "ext_change": 0.008487,
         "reg_time": "2026-12-09T21:00:00+00:00",
-        "time": "2026-12-10T00:10:26+00:00"
+        "time": "2026-12-10T00:15:35+00:00"
       },
       "sqqq": {
         "price": 44.68,
@@ -104,10 +104,10 @@
         "regular_price": 44.68,
         "regular_change": -0.023429,
         "reg_open": 46.39,
-        "ext_price": 44.25,
-        "ext_change": -0.009624,
+        "ext_price": 44.32,
+        "ext_change": -0.008057,
         "reg_time": "2026-12-09T21:00:00+00:00",
-        "time": "2026-12-10T00:10:24+00:00"
+        "time": "2026-12-10T00:15:27+00:00"
       },
       "qqq": {
         "price": 654.65,
@@ -119,10 +119,10 @@
         "regular_price": 654.65,
         "regular_change": 0.008022,
         "reg_open": 646.61,
-        "ext_price": 656.79,
-        "ext_change": 0.003269,
+        "ext_price": 656.1491,
+        "ext_change": 0.00229,
         "reg_time": "2026-12-09T21:00:00+00:00",
-        "time": "2026-12-10T00:09:55+00:00"
+        "time": "2026-12-10T00:13:57+00:00"
       },
       "spy": {
         "price": 725.15,
@@ -133,11 +133,11 @@
         "prev_date": "2026-12-08",
         "regular_price": 725.15,
         "regular_change": 0.001713,
-        "reg_open": 723.2501,
-        "ext_price": 727.54,
-        "ext_change": 0.003296,
+        "reg_open": 722.22,
+        "ext_price": 727.24,
+        "ext_change": 0.002882,
         "reg_time": "2026-12-09T21:00:00+00:00",
-        "time": "2026-12-10T00:10:21+00:00"
+        "time": "2026-12-10T00:15:30+00:00"
       },
       "upro": {
         "price": 120.26,
@@ -149,10 +149,10 @@
         "regular_price": 120.26,
         "regular_change": 0.004872,
         "reg_open": 118.85,
-        "ext_price": 121.4799,
-        "ext_change": 0.010144,
+        "ext_price": 121.33,
+        "ext_change": 0.008897,
         "reg_time": "2026-12-09T21:00:00+00:00",
-        "time": "2026-12-10T00:08:02+00:00"
+        "time": "2026-12-10T00:13:03+00:00"
       },
       "spxu": {
         "price": 39.43,
@@ -164,10 +164,10 @@
         "regular_price": 39.43,
         "regular_change": -0.005047,
         "reg_open": 39.925,
-        "ext_price": 39.0646,
-        "ext_change": -0.009267,
+        "ext_price": 39.0799,
+        "ext_change": -0.008879,
         "reg_time": "2026-12-09T21:00:00+00:00",
-        "time": "2026-12-10T00:10:26+00:00"
+        "time": "2026-12-10T00:11:49+00:00"
       },
       "spx": {
         "price": 7258.0698,
