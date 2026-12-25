@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-25T01:55:30+00:00",
+  "generated_utc": "2026-12-25T09:00:41+00:00",
   "market": {
     "vxn_used": 20.04,
     "vix_used": 14.82,
@@ -8,21 +8,21 @@
       "vxn": 20.14,
       "vxn_date": "2026-12-24",
       "vxn_chg": -0.044139,
-      "vxn_ref": 21.07,
-      "vix": 15.68,
-      "vix_date": "2026-12-23",
-      "vix_chg": -0.096254,
-      "vix_ref": 15.68,
+      "vxn_ref": 20.14,
+      "vix": 14.82,
+      "vix_date": "2026-12-24",
+      "vix_chg": -0.054847,
+      "vix_ref": 14.82,
       "vix3m": 18.71,
       "vix3m_date": "2026-12-24",
       "vix3m_chg": -0.023486,
-      "vix3m_ref": 19.16
+      "vix3m_ref": 18.71
     },
     "quotes": {
       "vxn": {
         "price": 20.04,
-        "prev_close": 21.07,
-        "change_pct": -0.048885,
+        "prev_close": 20.14,
+        "change_pct": -0.004965,
         "session": "regular",
         "asof_date": "2026-12-24",
         "prev_date": "2026-12-23",
@@ -36,8 +36,8 @@
       },
       "vix": {
         "price": 14.82,
-        "prev_close": 15.68,
-        "change_pct": -0.054847,
+        "prev_close": 14.82,
+        "change_pct": 0.0,
         "session": "regular",
         "asof_date": "2026-12-24",
         "prev_date": "2026-12-23",
@@ -51,8 +51,8 @@
       },
       "vix3m": {
         "price": 18.7,
-        "prev_close": 19.16,
-        "change_pct": -0.024008,
+        "prev_close": 18.71,
+        "change_pct": -0.000534,
         "session": "regular",
         "asof_date": "2026-12-24",
         "prev_date": "2026-12-23",
@@ -199,7 +199,7 @@
     "position": "LONG_TQQQ",
     "signal": "LONG_TQQQ",
     "open_pnl": 0.066515,
-    "equity": 596391479.79,
+    "equity": 596391826.88,
     "entry_date": "2026-12-18",
     "entry_price": 50.7447,
     "open_pnl_live": true
