@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-29T22:25:33+00:00",
+  "generated_utc": "2026-12-29T22:30:35+00:00",
   "market": {
     "vxn_used": 21.71,
     "vix_used": 15.55,
@@ -77,7 +77,7 @@
         "ext_price": null,
         "ext_change": null,
         "reg_time": "2026-12-29T21:00:00+00:00",
-        "time": "2026-12-29T22:25:11+00:00"
+        "time": "2026-12-29T22:30:32+00:00"
       },
       "tqqq": {
         "price": 52.97,
@@ -89,10 +89,10 @@
         "regular_price": 52.97,
         "regular_change": -0.020201,
         "reg_open": 53.46,
-        "ext_price": 52.9,
-        "ext_change": -0.001322,
+        "ext_price": 52.88,
+        "ext_change": -0.001699,
         "reg_time": "2026-12-29T21:00:00+00:00",
-        "time": "2026-12-29T22:25:06+00:00"
+        "time": "2026-12-29T22:30:32+00:00"
       },
       "sqqq": {
         "price": 39.19,
@@ -104,10 +104,10 @@
         "regular_price": 39.19,
         "regular_change": 0.020573,
         "reg_open": 38.84,
-        "ext_price": 39.2298,
-        "ext_change": 0.001016,
+        "ext_price": 39.23,
+        "ext_change": 0.001021,
         "reg_time": "2026-12-29T21:00:00+00:00",
-        "time": "2026-12-29T22:25:28+00:00"
+        "time": "2026-12-29T22:30:01+00:00"
       },
       "qqq": {
         "price": 674.61,
@@ -119,10 +119,10 @@
         "regular_price": 674.61,
         "regular_change": -0.006539,
         "reg_open": 676.47,
-        "ext_price": 674.2995,
-        "ext_change": -0.00046,
+        "ext_price": 674.25,
+        "ext_change": -0.000534,
         "reg_time": "2026-12-29T21:00:00+00:00",
-        "time": "2026-12-29T22:25:11+00:00"
+        "time": "2026-12-29T22:30:32+00:00"
       },
       "spy": {
         "price": 736.11,
@@ -134,10 +134,10 @@
         "regular_price": 736.11,
         "regular_change": -0.003628,
         "reg_open": 737.67,
-        "ext_price": 735.95,
-        "ext_change": -0.000217,
+        "ext_price": 735.97,
+        "ext_change": -0.00019,
         "reg_time": "2026-12-29T21:00:00+00:00",
-        "time": "2026-12-29T22:22:24+00:00"
+        "time": "2026-12-29T22:29:54+00:00"
       },
       "upro": {
         "price": 124.7347,
@@ -193,7 +193,7 @@
     "yc_spread": null,
     "regime": "contango"
   },
-  "cboe_refreshed": false,
+  "cboe_refreshed": true,
   "official": {
     "date": "2026-12-28",
     "position": "LONG_TQQQ",
