@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-29T03:54:09+00:00",
+  "generated_utc": "2026-12-29T09:00:41+00:00",
   "market": {
     "vxn_used": 21.02,
     "vix_used": 15.43,
@@ -8,21 +8,21 @@
       "vxn": 21.02,
       "vxn_date": "2026-12-28",
       "vxn_chg": 0.043694,
-      "vxn_ref": 20.14,
+      "vxn_ref": 21.02,
       "vix": 15.43,
       "vix_date": "2026-12-28",
       "vix_chg": 0.041161,
-      "vix_ref": 14.82,
+      "vix_ref": 15.43,
       "vix3m": 18.25,
       "vix3m_date": "2026-12-28",
       "vix3m_chg": -0.024586,
-      "vix3m_ref": 18.71
+      "vix3m_ref": 18.25
     },
     "quotes": {
       "vxn": {
         "price": 21.02,
-        "prev_close": 20.14,
-        "change_pct": 0.043694,
+        "prev_close": 21.02,
+        "change_pct": 0.0,
         "session": "regular",
         "asof_date": "2026-12-28",
         "prev_date": "2026-12-24",
@@ -38,21 +38,21 @@
         "price": 15.43,
         "prev_close": 14.82,
         "change_pct": 0.041161,
-        "session": "regular",
+        "session": "pre",
         "asof_date": "2026-12-28",
         "prev_date": "2026-12-24",
         "regular_price": 15.43,
         "regular_change": 0.041161,
         "reg_open": 16.87,
-        "ext_price": null,
-        "ext_change": null,
-        "reg_time": "2026-12-28T21:15:00+00:00",
-        "time": "2026-12-28T21:15:00+00:00"
+        "ext_price": 15.56,
+        "ext_change": 0.008425,
+        "reg_time": "2026-12-28T21:10:00+00:00",
+        "time": "2026-12-29T08:45:31+00:00"
       },
       "vix3m": {
         "price": 18.25,
-        "prev_close": 18.71,
-        "change_pct": -0.024586,
+        "prev_close": 18.25,
+        "change_pct": 0.0,
         "session": "regular",
         "asof_date": "2026-12-28",
         "prev_date": "2026-12-24",
@@ -77,22 +77,22 @@
         "ext_price": null,
         "ext_change": null,
         "reg_time": "2026-12-28T21:00:00+00:00",
-        "time": "2026-12-29T00:59:58+00:00"
+        "time": "2026-12-29T00:55:00+00:00"
       },
       "tqqq": {
         "price": 54.0621,
-        "prev_close": 54.11,
-        "change_pct": -0.000885,
+        "prev_close": 54.12,
+        "change_pct": -0.00107,
         "session": "post",
         "asof_date": "2026-12-28",
         "prev_date": "2026-12-24",
         "regular_price": 54.0621,
-        "regular_change": -0.000885,
+        "regular_change": -0.00107,
         "reg_open": 53.36,
         "ext_price": 54.02,
         "ext_change": -0.000779,
         "reg_time": "2026-12-28T21:00:00+00:00",
-        "time": "2026-12-29T00:59:59+00:00"
+        "time": "2026-12-29T00:55:00+00:00"
       },
       "sqqq": {
         "price": 38.4,
@@ -107,7 +107,7 @@
         "ext_price": 38.44,
         "ext_change": 0.001042,
         "reg_time": "2026-12-28T21:00:00+00:00",
-        "time": "2026-12-29T00:59:59+00:00"
+        "time": "2026-12-29T00:55:00+00:00"
       },
       "qqq": {
         "price": 679.05,
@@ -122,7 +122,7 @@
         "ext_price": 678.86,
         "ext_change": -0.00028,
         "reg_time": "2026-12-28T21:00:00+00:00",
-        "time": "2026-12-29T00:59:58+00:00"
+        "time": "2026-12-29T00:55:00+00:00"
       },
       "spy": {
         "price": 738.79,
@@ -133,11 +133,11 @@
         "prev_date": "2026-12-24",
         "regular_price": 738.79,
         "regular_change": -0.000972,
-        "reg_open": 736.55,
+        "reg_open": 736.57,
         "ext_price": 738.27,
         "ext_change": -0.000704,
         "reg_time": "2026-12-28T21:00:00+00:00",
-        "time": "2026-12-29T00:59:59+00:00"
+        "time": "2026-12-29T00:55:00+00:00"
       },
       "upro": {
         "price": 126.13,
@@ -148,11 +148,11 @@
         "prev_date": "2026-12-24",
         "regular_price": 126.13,
         "regular_change": -0.003857,
-        "reg_open": 124.98,
+        "reg_open": 124.97,
         "ext_price": 125.88,
         "ext_change": -0.001982,
         "reg_time": "2026-12-28T21:00:00+00:00",
-        "time": "2026-12-29T00:59:52+00:00"
+        "time": "2026-12-29T00:55:00+00:00"
       },
       "spxu": {
         "price": 36.0299,
@@ -167,7 +167,7 @@
         "ext_price": 36.1101,
         "ext_change": 0.002226,
         "reg_time": "2026-12-28T21:00:00+00:00",
-        "time": "2026-12-29T00:59:39+00:00"
+        "time": "2026-12-29T00:55:00+00:00"
       },
       "spx": {
         "price": 7418.9702,
@@ -193,13 +193,13 @@
     "yc_spread": null,
     "regime": "contango"
   },
-  "cboe_refreshed": true,
+  "cboe_refreshed": false,
   "official": {
     "date": "2026-12-28",
     "position": "LONG_TQQQ",
     "signal": "LONG_TQQQ",
     "open_pnl": 0.065374,
-    "equity": 591138683.4,
+    "equity": 591138445.18,
     "entry_date": "2026-12-18",
     "entry_price": 50.7447,
     "open_pnl_live": true
